@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W7-P8A-ANALYSIS-BASIS",
+  "requested_report_name": "P8A_ANALYSIS_BASIS_SEMANTIC_CLOSURE_PACK",
+  "worker_role": "Engineering architecture / analysis-basis authority auditor",
+  "code_repository": "feridunfc/TBDY",
+  "code_base": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "code_head": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_base": "9221c1ddbaeb6ee16314a3f596b90ea849cd55eb",
+  "branch": "worker/w7-p8a-analysis-basis",
+  "changed_paths": [
+    "90_HANDOFFS/inbox/W7-P8A-ANALYSIS-BASIS/handoff.json",
+    "90_HANDOFFS/inbox/W7-P8A-ANALYSIS-BASIS/report.md"
+  ],
+  "first_real_blocker": "BLOCKED_EXACT_COMBO_ANALYSIS_BASIS_LINK_NOT_PROVEN",
+  "disposition_requested": "BLOCKED",
+  "prereq_3_state": "BLOCKED",
+  "decision": "The pinned production producer can identify and reconstruct supported concrete-design combinations and preserve factual leaf case types, but the inspected readiness/demand contracts do not structurally bind one exact governing combo to accepted analysis-basis compatibility for the same component, model fingerprint, and EvidenceEpoch. Component-level READY/MATCH therefore cannot be projected to combo grain.",
+  "exact_missing_fact": "A typed, artifact-backed combo-grain join is missing that proves, for the exact selected/given governing combo of the component, the exact combo definition and factual leaf case types/sign reconstruction basis are covered by the accepted analysis-basis compatibility of the same model fingerprint and EvidenceEpoch. Without that join, exact-combo AnalysisBasisEligibilityEvidence cannot be established.",
+  "minimum_binding_needed": [
+    "component identity",
+    "exact governing combo identity",
+    "exact combo definition/constituents",
+    "factual leaf case types",
+    "response-spectrum sign/reconstruction basis where applicable",
+    "accepted analysis-basis compatibility identity/status",
+    "model fingerprint",
+    "EvidenceEpoch"
+  ],
+  "evidence": [
+    {
+      "source": "feridunfc/TBDY@54113f58e73ed039a22f768bf31e589fd8e6d86d:tbdy_engine/design/columns/column_design_readiness.py",
+      "observation": "ColumnDesignDemandReadiness is component-scoped and carries analysis_basis_status plus aggregate source_refs, but no per-combo analysis-basis evidence mapping, model fingerprint, or EvidenceEpoch binding."
+    },
+    {
+      "source": "feridunfc/TBDY@54113f58e73ed039a22f768bf31e589fd8e6d86d:tbdy_engine/design/columns/column_design_demand_engine.py",
+      "observation": "ColumnComboDefinition/ColumnComboDemandResult preserve combo identity, classification, and reconstructed demand build; the engine does not attach accepted analysis-basis compatibility evidence to each combo."
+    },
+    {
+      "source": "feridunfc/TBDY@54113f58e73ed039a22f768bf31e589fd8e6d86d:tbdy_engine/design/columns/combo_pattern_engine.py",
+      "observation": "Supported classification is based on factual combo type, flattened LOAD_CASE constituents, and factual case types; nested/non-load-case constituents are explicitly unsupported rather than silently inferred."
+    },
+    {
+      "source": "feridunfc/TBDY@54113f58e73ed039a22f768bf31e589fd8e6d86d:tbdy_engine/design/columns/design_demand_states.py",
+      "observation": "Generated design states retain combo name, constituent source identities, and response-spectrum sign permutations, but do not carry an analysis-basis compatibility reference, model fingerprint, or EvidenceEpoch."
+    },
+    {
+      "source": "TBDY-Engineering-Library:05_ROADMAP/CURRENT_STATE.md",
+      "observation": "Genesis snapshot states that P8A exact combo-analysis-basis linkage remains blocked at the pinned code main."
+    },
+    {
+      "source": "TBDY-Engineering-Library:00_CONSTITUTION/AUTHORITY_RULES.md",
+      "observation": "Copying coarse-grain status into finer-grain authority is explicitly forbidden."
+    }
+  ],
+  "constraints_observed": {
+    "production_code_modified": false,
+    "live_etabs_executed": false,
+    "synthetic_structural_evidence_used": false,
+    "component_status_broadcast_to_combo": false,
+    "p8b_or_p8c_scope_entered": false,
+    "engine_selected_rebar_performed": false
+  },
+  "validation": [
+    "Manifest and sibling task instructions were read before analysis.",
+    "Production evidence was inspected at the exact manifest SHA.",
+    "Only the task-authorized Library handoff path is written.",
+    "No production tests or ETABS runs were claimed because no production code was modified and live ETABS is forbidden."
+  ],
+  "promotion_note": "Maintainer/supervisor review is required. This worker handoff does not assert CANONICAL or READY_FOR_MERGE status."
+}
