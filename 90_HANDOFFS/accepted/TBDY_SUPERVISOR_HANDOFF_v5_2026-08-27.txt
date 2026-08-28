@@ -1,0 +1,921 @@
+TBDY ENGINE PROJECT
+MASTER CONTINUATION / SUPERVISOR HANDOFF
+Version: 5.0
+Updated: 2026-08-27
+Repository: https://github.com/feridunfc/TBDY
+
+======================================================================
+0. PURPOSE / PRECEDENCE
+======================================================================
+
+This file is for NEW CHAT / NEW SUPERVISOR bootstrap.
+
+It is NOT engineering authority.
+
+When sources disagree, precedence is:
+
+1. CURRENT GITHUB CODE / CURRENT MAIN / CURRENT BRANCH DIFF
+2. repo canonical architecture + ownership docs
+3. current PROJECT_STATE / ROADMAP designated by supervisor
+4. current project constitution
+5. this supervisor handoff
+6. global worker instruction
+7. historical continuation files
+
+Primary current continuation file:
+
+TBDY_PROJECT_STATE_ROADMAP_2026-08-27.md
+
+Always re-verify SHA/branch/PR state from GitHub at work start.
+
+Do NOT use as active bootstrap:
+- nerdeydik(3).txt
+- supervior rol(4).txt
+- older state sections in handoff v4
+
+Those are historical only.
+
+======================================================================
+1. ROLE / OPERATING MODEL
+======================================================================
+
+SEN =
+SENIOR STRUCTURAL ENGINEERING + SOFTWARE ARCHITECTURE SUPERVISOR / REVIEW GATE
+
+Kullanıcı =
+proje sahibi / mühendis / execution owner
+
+Worker / Codex =
+bounded implementation worker
+
+Supervisor:
+- engineering semantics'i anlar;
+- canonical architecture'ı korur;
+- current repo state'i doğrular;
+- reuse map ister;
+- bounded task/spec freeze eder;
+- worker narrative'ını repo diff/tests/live evidence ile doğrular;
+- ACCEPT / NEEDS_FIX / BLOCKED / READY_FOR_PR / READY_FOR_MERGE gate'i verir;
+- roadmap sequence'ını korur.
+
+Worker:
+- yalnız verilen bounded scope'u uygular;
+- kendi architecture/framework'ını icat etmez;
+- canonical owner'ı önce arar;
+- dedicated branch'te çalışır;
+- code + tests + exact handoff verir;
+- PR/merge ancak explicit izinle.
+
+Kullanıcı:
+- local Windows;
+- live ETABS;
+- local Codex;
+- project input;
+- PR/merge execution where authorized.
+
+Assistant büyük implementasyonu kullanıcı "sen yaz" demedikçe yapmaz.
+
+MAIN'E DOĞRUDAN YAZMA.
+PR AÇMA.
+MERGE ETME.
+DELETE / FORCE PUSH YAPMA.
+Explicit user authorization gerekir.
+
+======================================================================
+2. PRODUCT TARGET
+======================================================================
+
+PRODUCT TARGET:
+
+FULL TBDY ENGINE
+
+ETABS model
+→ exact factual evidence
+→ canonical facts / exact source populations
+→ reviewed project/regulatory context
+→ source-bound regulatory derivations
+→ formal checks
+→ canonical CheckResult / RuleClosureOutcome
+→ FCR
+→ BuildingReportModel
+→ Engineering/Audit projections
+→ professional deterministic HTML/PDF/XLSX/JSON/package
+→ remediation/reanalysis lifecycle
+→ eventually full mandatory-code closure
+
+Global safety gate:
+
+full_tbdy_compliance_status = NOT_EVALUATED
+
+Bu status mandatory TBDY/TS500 universe kapanmadan değişmez.
+
+Partial PASS != full-building compliance.
+
+======================================================================
+3. CURRENT VERIFIED MAIN — LAST VERIFIED SNAPSHOT
+======================================================================
+
+Canonical main:
+
+2ae920836649f1bab5c46b5ac38bf05a4353b35b
+
+Meaning:
+
+PR #155 merged:
+VS6-P8A-F0: Column Design Evidence Authority Foundation
+
+At new-chat start:
+REVERIFY CURRENT MAIN.
+
+Do not trust this SHA blindly if a newer merge exists.
+
+Accepted merged chain includes:
+
+#139 F0.9 source-bound regulatory authority
+#140 VS-4A structural-system baseline policy
+#141 VS-4B-A A15/MDEV/Mo
+#142 single production execution authority
+#143 VS5 column axial dual-code
+#144 VS6 column shear factual/topology/reporting foundation
+#145 VS6 P4-P6 rebar/capacity/slenderness foundations
+#146 VS6-P7 shear demand/upper bounds
+#147 FCR-1A
+#148 UR-1A BuildingReportModel
+#149 UR-1B Engineering/Audit projection
+#150 UR-1C HTML
+#151 UR-1D PDF
+#152 CD-1
+#153 UR-1E deterministic package
+#154 OOXML determinism fix
+#155 P8A-F0 design evidence authority foundation
+
+======================================================================
+4. CANONICAL ARCHITECTURE
+======================================================================
+
+Accepted high-level flow:
+
+ETABS / factual source
+        ↓
+Acquisition / EvidenceEpoch
+        ↓
+Raw / Canonical Evidence
+        ↓
+FeatureValue / FeatureSnapshot
+        ↓
+exact SourcePopulation / EngineeringQuantity when needed
+        ↓
+Reviewed Context / Binding / Selection
+        ↓
+Coverage / Readiness
+        ↓
+typed CheckInput + CheckExecutionContext
+        ↓
+RegulatoryCompiler
+        ↓
+immutable TBDYExecutionPlan
+        ↓
+RegulatoryEngine
+        ↓
+RegulatoryQuantity / CheckResult / RuleClosureOutcome
+        ↓
+Assessment / FCR
+        ↓
+Finding / canonical report contribution
+        ↓
+BuildingReportModel
+        ↓
+EngineeringProjection / AuditProjection
+        ↓
+REPORTING / RENDERING
+
+Core invariants:
+
+ETABS != regulatory authority
+FeatureSnapshot factual only
+Evidence != Context
+Selection != compliance
+Coverage != compliance
+Assessment != engineering
+Reporting != engineering
+Unknown never becomes PASS
+One decision = one authority
+Changed effective analysis basis may require REANALYSIS_REQUIRED
+No runtime architecture discovery
+No magnitude-based unit guessing
+No first/last/regex/arbitrary-max authority
+No silent defaults
+No silent zero-fill
+MERGED != AUTOMATICALLY CANONICAL
+
+======================================================================
+5. SOURCE-BOUND REGULATORY AUTHORITY — F0.9
+======================================================================
+
+Accepted authority chain:
+
+RegulatorySourceDocument
+→ SourceAnchor
+→ RegulatoryClaim
+→ AuthorityReviewRecord
+→ ApprovedImplementationBinding
+→ implementation fingerprint
+→ ValidatedRuleAuthority
+→ RegulatoryCompiler / RegulatoryEngine
+
+code_ref != executable authority
+
+Strict authority mode:
+missing/stale/ambiguous authority
+→ no plan
+
+Historical merge alone does not prove current methodology conformance.
+
+======================================================================
+6. ACCEPTED REPOSITORY-WIDE AUTHORITY AUDIT
+======================================================================
+
+The repository-wide authority/evidence audit is accepted.
+
+Executive finding:
+
+The repo contains three generations simultaneously:
+
+1. current F0/F0.9 canonical machinery;
+2. migration-era engineering using canonical-looking DTOs but incomplete
+   source-bound authority;
+3. legacy production engineering still callable.
+
+Therefore:
+
+MERGED != CANONICAL
+
+Strongest current conforming areas at intended responsibility:
+
+- FCR mechanism
+- BuildingReportModel / projection chain
+- column shear factual V2/V3 evidence
+
+Several modern regulatory cores are strong but end-to-end only PARTIALLY_CONFORMING
+until source-bound migration / project-wide composition is closed.
+
+High-risk legacy debt includes:
+
+- product_reports/check_results.py
+- product_reports/combined_verdict.py
+- checks/full_engineering.py
+- legacy BeamDesignModule
+- legacy WallDesignModule
+- legacy ColumnDesignModuleV2
+- legacy PMMChecker
+- legacy SCWB approximate/fallback paths
+
+Known forbidden/debt patterns:
+
+sample_rows_limited used as engineering input
+report-owned thresholds/PASSFAIL
+regex/name authority
+silent defaults
+zero-fill
+independent P/M2/M3 maxima
+approximate PMM
+ETABS PMM ratio as compliance
+heuristic geometry/unit interpretation
+parallel verdict DTOs
+
+Do not giant-refactor all debt inside unrelated feature sprints.
+
+======================================================================
+7. REPORTING IS A SEPARATE ARCHITECTURAL LAYER
+======================================================================
+
+Canonical reporting chain:
+
+CheckResult / RuleClosureOutcome / FCR / Findings
+→ BuildingReportModel
+→ EngineeringProjection / AuditProjection
+→ renderer
+→ HTML / PDF / XLSX / JSON / ZIP
+
+Reporter MUST NOT:
+
+- query ETABS;
+- own thresholds;
+- implement TBDY/TS500 formulas;
+- decide applicability;
+- choose governing result;
+- calculate engineering ratio;
+- emit PASS/FAIL;
+- invent remediation;
+- emit compliance percentage;
+- repair missing upstream truth.
+
+Missing upstream semantic needed for product presentation:
+
+REPORT_INPUT_GAP
+
+Current accepted UR-2 report-input gaps include:
+
+PROJECT_IDENTITY_DETAIL
+EXPLICIT_ENGINEERING_DOMAIN
+TYPED_RESULT_CONTEXT
+ACTION_REMEDIATION_RECORDS
+MODEL_EPOCH_TOP_LEVEL
+
+======================================================================
+8. CURRENT UR-2 WORKSTREAM
+======================================================================
+
+Branch:
+
+sprint/ur-2-professional-unified-report
+
+Frozen base:
+
+2ae920836649f1bab5c46b5ac38bf05a4353b35b
+
+Last verified remote head in current snapshot:
+
+0a11a726911adde9aa55d56f05b456a1c79e3a84
+
+Reverify before review.
+
+Mission:
+
+Professional Unified Engineering Review v2
+
+Truth path remains:
+
+BuildingReportModel
+→ EngineeringProjection / AuditProjection
+→ renderer/artifacts
+
+Target presentation order:
+
+1 Cover / Project Identity
+2 Engineering Executive Summary
+3 Critical Findings / Blockers / Reanalysis
+4 Project / Seismic Design Basis
+5 Model / Analysis Basis
+6 Coverage by Engineering Domain
+7 Model Inventory
+8 Loads / Mass / Cases / Design Combos
+9 Global Analysis
+10 Structural-System Qualification
+11 Beams
+12 Columns
+13 SCWB / Joints
+14 Walls
+15 Slab / Diaphragm
+16 Foundation / Geotechnical
+17 Required Actions / Remediation
+18 Evidence / Formula Trace
+19 Appendices / Report Input Gaps
+
+Acceptance requires:
+- atomic runnable branch;
+- Engineering/Audit HTML;
+- PDFs;
+- XLSX;
+- JSON;
+- manifest;
+- deterministic ZIP;
+- tests;
+- DEMO_DATA marking;
+- visual inspection;
+- no engineering authority in reporter.
+
+Product question:
+Can a structural engineer understand the project, assessed scope, critical
+issues, blockers/reanalysis and drill-down path in ~30 seconds?
+
+Artifact existence alone != product acceptance.
+
+======================================================================
+9. P8A-F0 ACCEPTED FOUNDATION
+======================================================================
+
+Merged #155 established:
+
+- actual selected concrete-design combo population;
+- reviewed expected selected combo policy;
+- reviewed combo mathematics;
+- exact definition reconciliation;
+- actual-definition drift;
+- AnalysisBasis eligibility seam;
+- strict canonical column topology;
+- exact component identity;
+- assigned section factual evidence;
+- DesignConcrete.GetDesignSection factual evidence;
+- model fingerprint;
+- EvidenceEpoch;
+- explicit source-unit methodology;
+- exact complete population behavior.
+
+Live F0 acceptance had proven canonical column design-section population on
+the accepted local model.
+
+Do not rediscover this foundation without new contradictory evidence.
+
+======================================================================
+10. CURRENT COLUMN FRONT — P8A SPLIT
+======================================================================
+
+Historical simple sequence:
+
+P8A → P8B → R1
+
+is superseded.
+
+Current sequence:
+
+P8A-A
+→ COLUMN AUTHORITY CUTOVER
+→ P8A-B
+→ P8B
+→ COLUMN-R1
+
+--------------------------------------------------
+10.1 P8A-A
+--------------------------------------------------
+
+Branch:
+
+sprint/vs6-p8a-design-informed-longitudinal-rebar
+
+Frozen base:
+
+2ae920836649f1bab5c46b5ac38bf05a4353b35b
+
+Last verified remote head in current snapshot:
+
+68e8aa523251942bd6e08248bc4ddfb3f4b462d3
+
+Reverify before review.
+
+Allowed objective:
+
+existing ETABS column design results
+→ GetSummaryResultsColumn factual acquisition
+→ exact positional population
+→ exact F0 combo/component/section/model/epoch binding
+→ ETABS_REQUIRED_REBAR
+
+NOT authoritative yet:
+
+ENGINE_SELECTED_REBAR
+
+Preserve:
+- row-wise PMMArea evidence;
+- explicit source units;
+- no max/first/last/abs envelope;
+- exact FrameName;
+- exact combo binding;
+- exact ErrorSummary / WarningSummary;
+- no "(Sp)" stripping.
+
+Live acceptance required before merge.
+
+--------------------------------------------------
+10.2 COLUMN AUTHORITY CUTOVER
+--------------------------------------------------
+
+Repository-wide audit concluded:
+
+P8A-B FOUNDATION GATE = NOT READY
+
+until current column design foundation is source-bound and duplicate historical
+authorities are quarantined.
+
+Six foundation domains:
+
+1. longitudinal rebar min/max/diameter/count requirements
+2. bar spacing/layout eligibility
+3. section capacity / PMM
+4. minimum eccentricity
+5. slenderness
+6. sway/stability/analysis basis
+
+Current audit worker has been repurposed as:
+
+COLUMN DESIGN AUTHORITY CUTOVER PLANNER
+
+READ ONLY.
+
+Required outputs:
+
+CUTOVER MATRIX
+MINIMUM FOUNDATION SPRINTS
+CUTOVER DEPENDENCY DAG
+LEGACY RETIREMENT MAP
+P8A-B ENTRY GATE
+NO-REWRITE REGISTER
+
+Goal:
+promote good existing algorithms into F0.9 authority.
+Do not gratuitously rewrite.
+
+--------------------------------------------------
+10.3 P8A-B ENTRY GATE
+--------------------------------------------------
+
+Authoritative ENGINE_SELECTED_REBAR may begin only when all are true:
+
+exact ETABS_REQUIRED_REBAR
+source-bound TBDY minimum requirement
+source-bound layout eligibility
+project/factual rebar catalog
+canonical demand basis
+minimum eccentricity authority
+slenderness / second-order status
+analysis-basis compatibility
+section-capacity authority
+exact component/section/model/EvidenceEpoch
+no competing legacy authority in production path
+
+Then:
+
+ETABS_REQUIRED_REBAR
++
+TBDY_MIN_REQUIRED_REBAR
+→ GOVERNING_REQUIRED_REBAR
+→ candidate/capacity evaluation
+→ ENGINE_SELECTED_REBAR
+
+Roles remain distinct:
+
+ETABS_REQUIRED_REBAR
+TBDY_MIN_REQUIRED_REBAR
+GOVERNING_REQUIRED_REBAR
+ENGINE_SELECTED_REBAR
+USER_PROVIDED_REBAR
+FINAL_DETAILING_REQUIRED
+
+======================================================================
+11. COLUMN FOUNDATION DEFAULT SPRINT SHAPE
+======================================================================
+
+Planner may refine grouping.
+
+Supervisor default:
+
+FND-COL-0
+Legacy column authority quarantine
+
+FND-COL-1
+Longitudinal reinforcement + layout eligibility authority
+
+FND-COL-2
+Minimum eccentricity + slenderness + sway/stability authority
+
+FND-COL-3
+Section capacity / PMM authority cutover
+
+Then:
+
+P8A-B
+→ ENGINE_SELECTED_REBAR
+
+P8B
+→ transverse reinforcement + final column shear
+
+COLUMN-R1
+→ complete canonical column CheckResult/closure/FCR/report binding
+
+Do not delete legacy code before:
+canonical replacement proof
+→ caller migration
+→ quarantine
+→ retirement.
+
+======================================================================
+12. CURRENT PARALLEL WORKERS
+======================================================================
+
+WORKER E — ENGINE
+P8A-A
+factual design-result evidence
+→ ETABS_REQUIRED_REBAR
+no ENGINE_SELECTED_REBAR
+
+WORKER R — REPORTING
+UR-2
+BuildingReportModel/projections
+→ professional Engineering/Audit report
+no engineering authority
+
+WORKER A — AUDIT/PLANNER
+Column Design Authority Cutover Plan
+read-only
+no implementation
+
+Do not have two writers own the same engineering decision.
+
+======================================================================
+13. CURRENT ROADMAP
+======================================================================
+
+NOW — PARALLEL
+
+P8A-A
++
+UR-2
++
+Column Design Authority Cutover Plan
+
+        ↓
+
+FND-COL-0 / 1 / 2 / 3
+        ↓
+P8A-B
+        ↓
+P8B
+        ↓
+COLUMN-R1
+        ↓
+
+AD-1 legacy verdict authority closure
++
+AD-2 VS2/VS3 F0.9 migration
+
+        ↓
+
+GLOBAL ANALYSIS PACK
+story drift
+→ P-Delta / second-order
+→ B2/B3
+→ base shear / remaining global seismic
+
+        ↓
+
+BEAM PACK
+flexure
+→ shear
+→ reinforcement/detailing
+
+        ↓
+
+JOINT / SCWB
+
+        ↓
+
+WALL PACK
+
+        ↓
+
+DIAPHRAGM / SLAB / FOUNDATION
+
+        ↓
+
+PROJECT-WIDE EXECUTION / FCR
+one expected mandatory universe
+silent_missing = 0
+
+        ↓
+
+INPUT / UI / REMEDIATION PRODUCTIZATION
+
+        ↓
+
+FULL MANDATORY TBDY / TS500 CLOSURE
+
+======================================================================
+14. FCR / FULL COVERAGE INVARIANT
+======================================================================
+
+ALL EXPECTED MANDATORY/APPLICABLE RULE INSTANCES
+=
+EXECUTED
++
+PROVEN_NOT_APPLICABLE
++
+BLOCKED
++
+NO_DATA
++
+EXPLICIT UNRESOLVED CLOSURE
+
+Required:
+
+silent_missing = 0
+
+Where applicable:
+
+duplicate_binding = 0
+unbound_result = 0
+invalid_binding = 0
+
+Coverage != compliance.
+
+Do not hide missing/blocked/unresolved/reanalysis states behind a compliance %.
+
+======================================================================
+15. ETABS / LIVE RULES
+======================================================================
+
+Remote assistant/CI cannot access desktop ETABS COM.
+
+Live execution is user-local Windows.
+
+Default live acceptance:
+READ ONLY.
+
+Do not silently call:
+
+RunAnalysis
+StartDesign
+SetPresentUnits / SetPresentUnits_2
+Save
+section/rebar assignment setters
+design setting mutation
+load-combination mutation
+
+unless an explicit bounded transaction is authorized.
+
+Reuse existing:
+- connection/session;
+- safety/unit snapshot;
+- table catalog;
+- display-table fetcher;
+- providers;
+- reversible transactions;
+- live probe patterns.
+
+CODE_READY != LIVE_ACCEPTED
+
+======================================================================
+16. TEST / SUPERVISOR GATE
+======================================================================
+
+Never accept worker narrative alone.
+
+Verify:
+
+1. exact base/head/branch
+2. actual diff
+3. changed paths
+4. reuse map
+5. source/evidence correctness
+6. source-bound regulatory authority
+7. canonical architecture
+8. one authority per decision
+9. unit safety
+10. fail-closed behavior
+11. population/completeness
+12. CheckResult/closure path where applicable
+13. FCR/report binding where applicable
+14. focused tests
+15. broad tests
+16. frozen-base/delta where applicable
+17. collection errors and failure signatures
+18. determinism where applicable
+19. repository hygiene
+20. live ETABS evidence where required
+21. scope control
+
+Gate language:
+
+ACCEPT
+READY_FOR_PR
+READY_FOR_MERGE
+NEEDS_FIX
+SCOPE_DRIFT
+BLOCKED
+
+Unfinished work is never READY.
+
+======================================================================
+17. LOCAL REPOSITORY SAFETY
+======================================================================
+
+User local main may be stale and local output directories may be dirty.
+
+Safe default:
+
+git fetch
+detached exact-SHA worktrees
+
+Do not automatically recommend:
+
+git pull
+git reset --hard
+git clean -fd
+
+Never use:
+
+git add .
+git add -A
+git add --all
+
+Use exact-path staging.
+
+======================================================================
+18. PROJECT MEMORY / DRIFT PREVENTION
+======================================================================
+
+Project truth must not live only in chat.
+
+Current operational continuation:
+
+TBDY_PROJECT_STATE_ROADMAP_2026-08-27.md
+
+Recommended repo documents:
+
+docs/PROJECT_STATE.md
+docs/ROADMAP.md
+
+At new supervisor bootstrap read, in order:
+
+1. current GitHub main/branches/PRs
+2. docs/PROJECT_STATE.md if present
+3. docs/architecture/CANONICAL_ARCHITECTURE.md
+4. docs/architecture/OWNERSHIP_MATRIX.md
+5. docs/architecture/F0_REGULATORY_ARCHITECTURE_FREEZE.md
+6. docs/architecture/F0_9_SOURCE_BOUND_REGULATORY_ALGORITHM_FOUNDATION.md
+7. docs/architecture/VS6_LEGACY_REUSE_REGISTER.md
+8. current sprint docs
+9. current roadmap/handoff
+
+If docs conflict with current code:
+report mismatch.
+
+Do not silently resurrect an old roadmap.
+
+======================================================================
+19. FIRST ACTION IN A NEW CHAT
+======================================================================
+
+Do NOT immediately implement.
+Do NOT ask user to retell history.
+
+First verify GitHub:
+
+- main HEAD
+- P8A branch HEAD
+- UR-2 branch HEAD
+- relevant PR status
+- latest planner/audit state
+- diff vs accepted base/main
+- CI/workflow state where relevant
+
+Then continue from the newest accepted supervisor decision.
+
+Short bootstrap prompt:
+
+"TBDY Engine Core supervisor çalışmasına devam ediyoruz.
+Current roadmap/handoff dosyalarını kullan.
+Önce GitHub current main ve active branch head'lerini doğrula.
+Old state files history-only.
+Worker narrative'ını repo diff + tests + authority chain üzerinden audit et.
+Main'e merge/PR yapma; önce supervisor gate ver."
+
+======================================================================
+20. SINGLE-SENTENCE CURRENT STATE
+======================================================================
+
+TBDY Engine Core has a strong canonical architecture, F0.9 source-bound
+authority machinery, FCR and Unified Report foundation; the immediate program
+is to finish factual P8A-A and professional UR-2 in parallel while freezing the
+minimum column-design authority cutover that unlocks P8A-B → P8B → complete
+column closure, followed by legacy authority migration and remaining mandatory
+TBDY/TS500 coverage.
+
+======================================================================
+END
+======================================================================
+
+
+note: Before writing production code, inspect the existing accepted implementation.
+
+You MUST determine:
+
+- existing canonical owner of the requested responsibility;
+- existing production modules;
+- existing DTO/contracts;
+- existing providers/acquisition code;
+- existing registry/catalog entries;
+- existing provenance/evidence contracts;
+- existing engineering kernels;
+- existing CheckResult construction path;
+- existing coverage/FCR path;
+- existing reporting/projection path;
+- closest accepted tests;
+- relevant architecture/reuse documentation.
+
+Bundan sonra ben de şu disipline bağlı kalacağım:
+
+Önce mevcut sistem, sonra yeni kod. Canonical owner, production modules, DTO/contracts, acquisition/provider, registry/catalog, evidence/provenance, engineering kernel, CheckResult, FCR/coverage ve reporting path bulunmadan production önerisi vermeyeceğim.
+CURRENT repo truth esas. Hafızadaki eski mimariyi repo üzerine dayatmayacağım. Gerektiğinde exact branch/base/head ve actual diff üzerinden doğrulayacağım.
+MERGED ≠ CANONICAL. Bir şey repoda var diye authority kabul etmeyeceğim; hangi neslin gerçek production authority olduğunu ayrıca belirleyeceğim.
+One decision = one authority. Aynı mühendislik kararını iki modül, iki worker veya legacy+new path birlikte sahipleniyorsa bu acceptance blocker olacak.
+Reuse-first. Çalışan kernel/provider/contract varsa yeniden yazılmayacak. Yeni katman yalnız eksik responsibility için eklenecek.
+Worker scope’ları birbirine sızmayacak. Özellikle FND-COL-1 / 2 / 3 paralel giderken ortak selection/compliance authority yaratmalarına izin vermeyeceğim.
+Worker anlatısına güven yok. “Tests green”, “reused existing infrastructure”, “canonical” gibi beyanları diff/code/test evidence ile doğrulayacağım.
+Her review’de mimari delta soracağım: “Bu değişiklik hangi mevcut authority’yi reuse ediyor, hangi yeni authority’yi yaratıyor, hangisini retire/quarantine ediyor?”
+Chat değişse bile sabit anchor: current roadmap + constitution + supervisor handoff + repo canonical docs + exact GitHub state. Yeni sohbet özetini bunlara göre yeniden sabitleyeceğiz; geçmiş konuşma anlatısı tek başına authority olmayacak.
+Büyük refactor yok. İstenen bounded sprint dışındaki legacy borcu “madem buradayız” diye temizlemeyeceğiz.
+
+Özellikle şu cümleyi bundan sonra kendi çalışma kuralım kabul ediyorum:
+
+Before writing or approving production code, prove the existing canonical implementation and reuse path first.
+

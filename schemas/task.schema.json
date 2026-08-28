@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_id",
+    "title",
+    "status",
+    "code_repository",
+    "exact_base_sha",
+    "library_read_paths",
+    "library_write_paths",
+    "can_modify_code",
+    "allowed_code_paths",
+    "forbidden_code_paths",
+    "live_etabs",
+    "required_outputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_-]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "DRAFT",
+        "ACTIVE",
+        "BLOCKED",
+        "COMPLETED",
+        "SUPERSEDED"
+      ]
+    },
+    "worker_role": {
+      "type": "string"
+    },
+    "code_repository": {
+      "type": "string"
+    },
+    "exact_base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "library_repository": {
+      "type": "string"
+    },
+    "library_read_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "library_write_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "can_modify_code": {
+      "type": "boolean"
+    },
+    "allowed_code_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "forbidden_code_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "live_etabs": {
+      "type": "boolean"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requested_report_name": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

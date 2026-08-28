@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "records": [
+    {
+      "source_id": "TS500",
+      "sha256": "<local-verified-sha256>",
+      "verified_at": "<ISO-8601>",
+      "note": "Fingerprint may identify a local source without publishing it."
+    }
+  ]
+}

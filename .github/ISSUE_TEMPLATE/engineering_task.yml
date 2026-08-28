@@ -1,0 +1,16 @@
+name: Engineering task
+description: Create a bounded TBDY task.
+title: "[ENGINEERING TASK] "
+body:
+  - type: input
+    id: task
+    attributes: {label: Task ID}
+    validations: {required: true}
+  - type: input
+    id: base
+    attributes: {label: Exact code base SHA}
+    validations: {required: true}
+  - type: textarea
+    id: mission
+    attributes: {label: Mission / scope / gates}
+    validations: {required: true}

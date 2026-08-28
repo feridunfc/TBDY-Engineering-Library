@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W3-BEAM-FOUNDATION",
+  "title": "Beam Authority Foundation / Sprint Preparation",
+  "status": "ACTIVE",
+  "worker_role": "Senior RC beam architecture/source engineer",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "01_REGULATORY_INDEX/",
+    "02_REVIEWED_CLAIMS/",
+    "03_ETABS_OAPI/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/",
+    "07_GOLDEN_REFERENCE/",
+    "08_REPORT_REFERENCE/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W3-BEAM-FOUNDATION/",
+    "02_REVIEWED_CLAIMS/beams/"
+  ],
+  "can_modify_code": false,
+  "allowed_code_paths": [],
+  "forbidden_code_paths": [
+    "**/*"
+  ],
+  "live_etabs": false,
+  "assumptions": [
+    "Do not finish beam design; prepare the next coherent vertical slice."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "BEAM_FOUNDATION_READINESS_PACK"
+}

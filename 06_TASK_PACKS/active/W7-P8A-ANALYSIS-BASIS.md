@@ -1,0 +1,3 @@
+# W7 — P8A Exact Combo-to-Analysis-Basis Semantic Closure
+
+No code and no live ETABS. Resolve only the semantic authority problem: what exact evidence proves that one exact selected concrete-design combo is backed by the accepted analysis basis for the same component/model/EvidenceEpoch? Trace exact combo definitions, nested constituents, factual leaf case types, analysis-side identities, stale/reanalysis behavior, and the smallest pure binding that does not create a second analysis-basis authority. If the repository lacks sufficient exact evidence, return `BLOCKED_EXACT_COMBO_ANALYSIS_BASIS_LINK_NOT_PROVEN` with the exact missing fact.

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W4-OPERATING-SYSTEM",
+  "title": "Supervisor / Worker Operating System Audit",
+  "status": "ACTIVE",
+  "worker_role": "Engineering developer-productivity architect",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/",
+    "06_TASK_PACKS/",
+    "90_HANDOFFS/",
+    "scripts/",
+    ".github/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W4-OPERATING-SYSTEM/",
+    "09_AUDITS/operating_system/",
+    "00_CONSTITUTION/",
+    "06_TASK_PACKS/templates/",
+    "schemas/",
+    "scripts/",
+    ".github/"
+  ],
+  "can_modify_code": false,
+  "allowed_code_paths": [],
+  "forbidden_code_paths": [
+    "tbdy_engine/**",
+    "tests/**"
+  ],
+  "live_etabs": false,
+  "assumptions": [
+    "Do not build an orchestration platform."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "TBDY_ENGINE_OPERATING_SYSTEM_PROPOSAL"
+}

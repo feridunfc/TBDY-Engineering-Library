@@ -1,0 +1,1416 @@
+TBDY ENGINE — ARCHITECTURE INTEGRATION FREEZE v1
+
+Status: NORMATIVE SUPERVISOR FREEZE
+Repository: feridunfc/TBDY
+Reviewed baseline: 20d032fd73174b5a8c992263bbed4be50b0e63ca
+Domain: TBDY 2018 reinforced-concrete buildings
+Purpose: Existing ETABS/evidence/schema/contract infrastructure + accepted F0 kernel → final ETABS/TBDY audit, diagnosis, remediation and reporting architecture.
+
+Bu freeze, F0.0–F0.2’yi değiştirmiyor. F0 core contracts ve execution semantics korunuyor; F0.2 sonrası migration sırası revize ediliyor. Mevcut F0 freeze zaten “ETABS evidence üretir, regulatory truth üretmez”, compile scope’u belirler, reporter projection-only’dir ve changed analysis basis reanalysis gerektirir diye normatif sınırı koymuş durumda.
+
+1. PRODUCT DEFINITION — FROZEN
+
+Ürün:
+
+Hazırlanmış bir ETABS betonarme bina modelini TBDY 2018 açısından sınıflandıran, uygulanabilir regulatory programı oluşturan, model/analiz/tasarım varsayımlarını denetleyen, uygulanabilir kontrolleri gerçekleştiren, uygunsuzlukları ve eksik kanıtları teşhis eden, düzeltme planı oluşturan, güvenli ve deterministik model düzeltmelerini yalnız açık kullanıcı onayıyla ETABS'e uygulayabilen, gerektiğinde yeniden analiz isteyen ve nihai izlenebilir TBDY raporu üreten sistemdir.
+
+Ürün bağımsız bir analiz/tasarım programı değildir.
+
+Dolayısıyla:
+
+ETABS ≠ REGULATORY AUTHORITY
+ETABS = EVIDENCE / ANALYSIS / DESIGN-RESULT PROVIDER
+
+
+TBDY ENGINE = REGULATORY AUTHORITY
+
+
+REPORTER ≠ ENGINE
+MUTATION EXECUTOR ≠ ENGINE
+REMEDIATION PLANNER ≠ CHECK ENGINE
+
+F0 anayasasındaki “one authority per decision”, “facts before rules”, “fail closed”, “selection ≠ compliance”, “assessment ≠ engineering” ve “reporting ≠ engineering” ilkeleri aynen korunur.
+
+2. PRODUCT SCOPE — FROZEN
+
+Bu ürün şu anda:
+
+REINFORCED-CONCRETE BUILDINGS ONLY
+
+ama tek model tipi değildir.
+
+Mimari aşağıdaki RC durumlarını taşıyabilmelidir:
+
+yüksek sünek çerçeve
+sınırlı sünek sistem
+perdeli sistem
+perde + çerçeve / karma sistem
+X ve Y yönlerinde farklı izin verilen sistemler
+bodrumlu / bodrumsuz bina
+farklı DTS / BYS / BKS durumları
+normal ve yüksek bina regulatory branches
+farklı diyafram / temel bağlamları
+
+Bunlar için ayrı ayrı engine yazılmayacak.
+
+Tek model:
+
+Building
+    ↓
+structural zones
+    ↓
+directions
+    ↓
+applicable regulatory policy
+
+olacak.
+
+3. CANONICAL LIFECYCLE — FROZEN
+┌─────────────────────────────────────────────────────────┐
+                           │
+                           ▼
+                REVIEWED DECLARATIONS
+                           │
+                           ▼
+              RC SYSTEM CLASSIFICATION
+                           │
+                           ▼
+          DIRECTIONAL / ZONED REGULATORY BASIS
+                           │
+                           ▼
+                ANALYSIS SYSTEM ASSUMPTION
+                           │
+                           ▼
+              ANALYSIS-BASIS COMPATIBILITY
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+            MATCH              REANALYSIS_REQUIRED
+              │                         │
+              │                         ▼
+              │               dependent evidence
+              │                  marked stale
+              │                         │
+              │              affected DAG descendants
+              │                      blocked
+              │
+              └─────────────┬───────────┘
+                            │
+                            ▼
+                 REGULATORY COMPILER
+                            │
+                            ▼
+                 TBDYExecutionPlan
+                            │
+                            ▼
+                  REGULATORY ENGINE
+                       /           \
+                      ▼             ▼
+          RegulatoryQuantity     CheckResult
+                      \             /
+                       \           /
+                        ▼         ▼
+                     AssessmentEngine
+                            │
+                            ▼
+                       CLOSURE AUDIT
+                            │
+                            ▼
+                          Finding
+                            │
+                            ▼
+                     RemediationPlan
+                            │
+           ┌────────────────┼─────────────────┐
+           ▼                ▼                 ▼
+ deterministic fix      user action       engineering
+     available            required       redesign/decision
+           │
+           ▼
+       explicit
+      user approval
+           │
+           ▼
+      MutationExecutor
+           │
+           ▼
+      Mutation Journal
+           │
+           ▼
+   REANALYSIS if required
+           │
+           ▼
+       RE-ACQUIRE
+           │
+           ▼
+      new EvidenceEpoch
+           │
+           └──────────────► lifecycle repeats
+                            │
+                            ▼
+                   FINAL TBDY REPORT
+
+Bu lifecycle ikinci forensic review ile de uyuşuyor. Özellikle Finding → RemediationPlan → authorized mutation → new EvidenceEpoch zinciri F0 kernel'in dışında tutulmalı.
+
+4. İKİ PROGRAM FAZI — FROZEN
+
+Yeni bir Engine2 yaratmıyoruz.
+
+Aynı F0 kernel iki application-level regulatory phase'de kullanılabilir.
+
+Phase A — Basis Program
+
+Amaç:
+
+ETABS facts
++
+reviewed declarations
+        ↓
+system classification
+        ↓
+directional/zoned regulatory policy
+        ↓
+actual ETABS analysis assumption
+        ↓
+compatibility
+
+Çıktı:
+
+MATCH
+REANALYSIS_REQUIRED
+UNRESOLVED
+INVALID
+
+ve canonical basis artifacts.
+
+Member design burada yapılmaz.
+
+Phase B — Verification Program
+
+Basis Program'ın frozen çıktısını kullanır.
+
+analysis-independent rules
+→ kendi dependency'leri uygunsa çalışır
+
+
+analysis-dependent rules
+→ kendi zone/direction basis durumu MATCH ise çalışır
+
+Basis mismatch bütün engine'i durdurmaz.
+
+Bu normatif.
+
+5. DEPENDENCY-SCOPED INVALIDATION — FROZEN
+
+Örneğin:
+
+SUPERSTRUCTURE / X
+
+
+required R = 7
+ETABS analysed R = 8
+
+ise:
+
+AnalysisBasisStatus =
+REANALYSIS_REQUIRED
+
+Ama sonuç:
+
+ALL_CHECKS_BLOCKED
+
+değildir.
+
+Doğru davranış:
+
+R mismatch X
+│
+├─ X response-spectrum population       STALE
+├─ X base shear                         BLOCKED
+├─ X drift                              BLOCKED
+├─ X analysis member forces             BLOCKED
+├─ X analysis-dependent Ve              BLOCKED
+│
+├─ beam width                           EXECUTE
+├─ column dimensions                    EXECUTE
+├─ concrete material                    EXECUTE
+├─ topology                             VALID FACT
+│
+└─ Y analysis subtree                   EXECUTE if Y basis MATCH
+
+F0 kernel zaten node bazında AnalysisBasisStatus taşıyor ve ReadinessEngine yalnız ilgili node'u durdurabiliyor; eksik olan şey hangi node'ların etkilendiğini hesaplayan upstream scoped-invalidation katmanı. Kernel bunu kendi başına hesaplamıyor.
+
+Dolayısıyla:
+
+NO GLOBAL basis_invalid SWITCH
+
+kuralı frozen.
+
+6. EVIDENCE EPOCH — NEW FROZEN CONCEPT
+
+Model mutation veya yeniden analizden sonra eski evidence üzerine yazılmayacak.
+
+Örneğin:
+
+EvidenceEpoch E17
+model fingerprint = AAA
+R_X = 8
+drift_X = 0.0091
+
+R düzeltilip yeniden analiz:
+
+EvidenceEpoch E18
+model fingerprint = BBB
+R_X = 7
+drift_X = 0.0074
+
+E17 tarihi kanıt olarak kalır.
+
+E18 yeni regulatory compile input olur.
+
+Kurallar
+EvidenceEpoch immutable
+
+Mutation/reanalysis:
+
+old epoch ≠ mutated epoch
+
+Staleness:
+
+dependency scoped
+
+olmalı.
+
+Yani R değişti diye eski material/geometry facts otomatik yok sayılmaz; analysis-derived results etkilenen scope'a göre stale olur. İkinci worker da repository'de session/fingerprint/provenance altyapısının bulunduğunu, eksik olanın explicit epoch lifecycle olduğunu tespit etmiş durumda.
+
+7. CANONICAL OWNERSHIP MAP — FROZEN
+Concept	Future canonical owner	Karar
+ETABS acquisition/session	mevcut ETABS gateway + safety boundary	KEEP
+Raw/canonical evidence	existing evidence/table infrastructure	KEEP
+Evidence validation	existing evidence contracts/validators	KEEP
+Feature/fact normalization	FeatureSnapshot/factual layer	KEEP
+Contract Constitution catalogs	existing catalogs + loader/validation	KEEP
+Evidence epoch	new immutable lifecycle artifact	BUILD
+Reviewed declarations	new typed reviewed declaration contracts	BUILD
+RC system classification	F0 RegulatoryDerivationSpec domain rules	BUILD IN F0
+Regulatory quantities/states	RegulatoryQuantity	KEEP
+Applicability	compile-time F0 applicability	KEEP/MIGRATE
+Dependency DAG	F0 compiler/typed DAG	KEEP
+Execution plan	TBDYExecutionPlan	KEEP
+PASS/FAIL	CheckSpec → CheckResult	KEEP / SINGLE AUTHORITY
+Closure	AssessmentEngine	KEEP
+Finding	canonical Finding artifact	BUILD
+Remediation	RemediationPlan + planner	BUILD
+ETABS mutation	external controlled MutationExecutor	BUILD around existing safety
+Reanalysis orchestration	application coordinator	BUILD
+Reporting	existing report/package infrastructure	KEEP serialization; RETIRE engineering authority
+
+Second worker’ın ownership map’i de aynı ayrımı destekliyor.
+
+8. EXISTING REPO — WHAT STAYS
+KEEP / REUSE
+
+Bunlar yeniden yazılmayacak:
+
+tbdy_engine/regulatory/contracts.py
+tbdy_engine/regulatory/kernel.py
+tbdy_engine/regulatory/registry.py
+tbdy_engine/regulatory/units.py
+
+
+tbdy_engine/checks/result.py
+
+
+tbdy_engine/etabs/safety.py
+packages/etabs_gateway/*
+
+
+tbdy_engine/features/evidence.py
+tbdy_engine/features/evidence_contracts.py
+tbdy_engine/features/snapshot.py
+tbdy_engine/features/result_evidence.py
+tbdy_engine/features/etabs_gateway_handoff.py
+FeatureSnapshot infrastructure
+
+
+tbdy_engine/catalogs/*
+tbdy_engine/contracts/loader.py
+tbdy_engine/contracts/validation.py
+
+
+tbdy_engine/product_reports/report_package.py
+
+loader.py konusunda ikinci worker düzeltmesi kesinlikle kabul edildi: loader hardened catalogs/ constitution'ını validate edip immutable data yüklüyor; engine execution yapmıyor. Bu nedenle eski “REPLACE” kararı geçersiz.
+
+etabs_gateway_handoff.py da verdict üretmeyen typed gateway→FeatureSnapshot handoff olduğu için korunmalı.
+
+9. OLD CONTRACT / YAML WORLD — FROZEN MIGRATION POLICY
+
+Şunlar authority olarak doğrudan taşınmayacak:
+
+contracts/checks.yaml
+contracts/evaluations.yaml
+contracts/datasets.yaml
+contracts/combos.yaml
+contracts/reports.yaml
+
+Ama çöpe de atılmayacak.
+
+Kural:
+
+OLD YAML = ARCHAEOLOGY / DOMAIN KNOWLEDGE SOURCE
+
+
+F0 TYPED SPECS = PRODUCTION REGULATORY AUTHORITY
+
+Örneğin eski:
+
+SCWB_CHECK
+    depends_on:
+        BEAM_DESIGN
+        COLUMN_DESIGN
+
+bize:
+
+SCWB beam/column bilgisinden downstream'dir
+
+hipotezini verir.
+
+Ama yeni F0'a:
+
+SCWB → BEAM_DESIGN
+
+diye kaba edge kopyalanmaz.
+
+Gerçek regulatory dependency çıkarılır:
+
+beam capacity quantities
+       │
+column capacity quantities
+       │
+       ▼
+SCWB regulatory state/check
+
+Her eski ilişki tek tek regulatory olarak yeniden doğrulanmadan F0 DependencySpec olamaz. Bu, her iki forensic raporun ortak güçlü sonucudur.
+
+10. BROKEN / LEGACY CANDIDATES
+
+Şu ikisi production integration backbone olmayacak:
+
+contracts/migrator.py
+contracts/runtime_catalog.py
+
+Exact repo’da bunlar artık contracts.models içinde bulunmayan eski classes'ı import ediyor. Dolayısıyla mevcut hardened Contract Constitution sisteminin production omurgası değiller.
+
+Fakat:
+
+DELETE NOW = NO
+
+Caller audit olmadan silinmeyecek.
+
+Aynı şekilde:
+
+generated/
+legacy/
+
+blind archive/delete edilmeyecek.
+
+11. GLOBAL DESIGN BASIS — RETIRED AS FUTURE AUTHORITY
+
+Şu tarz global truth:
+
+ductility = HIGH
+system = FRAME
+R = 8
+D = 2.5
+Rx = Ry
+Dx = Dy
+
+future full engine için regulatory authority olamaz.
+
+Future system truth:
+
+structural_zone × direction
+
+grain'inde yaşar.
+
+Örneğin:
+
+SUPERSTRUCTURE / X
+SUPERSTRUCTURE / Y
+
+
+RIGID_BASEMENT / X
+RIGID_BASEMENT / Y
+
+gibi.
+
+Bu yaklaşım F0’ın mevcut Grain ve direction modeline zaten sığıyor; yeni generic ModelContext gerekmez.
+
+12. FINDING — FROZEN BOUNDARY
+
+Finding yeni canonical artifact'tir.
+
+Ama yeni regulatory engine değildir.
+
+Kaynak:
+
+CheckResult
+RegulatoryQuantity
+RuleClosureOutcome
+AnalysisBasisCompatibility
+evidence/provenance
+        ↓
+FindingBuilder
+        ↓
+Finding
+
+Minimum semantic içerik:
+
+finding_id
+finding_type
+affected_scope
+severity
+
+
+rule_instance_refs
+check_result_refs
+regulatory_quantity_refs
+evidence_refs
+
+
+observed
+expected
+impact
+
+
+analysis_basis_ref
+reanalysis_required
+regulatory_refs
+summary
+
+Finding:
+
+R hesaplamaz
+D hesaplamaz
+Axx seçmez
+PASS/FAIL üretmez
+combo seçmez
+
+İkinci worker’ın Finding ≠ CheckResult tespiti accepted.
+
+13. REMEDIATION PLAN — FROZEN BOUNDARY
+
+Finding:
+
+NE YANLIŞ?
+
+RemediationPlan:
+
+NE YAPILABİLİR?
+
+sorusuna cevap verir.
+
+Frozen remediation classes:
+
+NO_MUTATION_REQUIRED
+
+
+DETERMINISTIC_FIX_AVAILABLE
+
+
+USER_ACTION_REQUIRED
+
+
+ENGINEERING_DECISION_REQUIRED
+
+
+ENGINEERING_REDESIGN_REQUIRED
+
+
+UNSUPPORTED_AUTOMATION
+
+Ayrı flags:
+
+user_authorization_required
+reanalysis_required
+redesign_required
+Önemli
+DETERMINISTIC_FIX_AVAILABLE
+
+demek:
+
+AUTO MUTATE NOW
+
+demek değildir.
+
+Her ETABS model mutation explicit user authorization gerektirir.
+
+14. MUTATION EXECUTOR — OUTSIDE F0
+
+Flow:
+
+Finding
+   ↓
+RemediationPlanner
+   ↓
+RemediationPlan
+   ↓
+PRECONDITION CHECK
+   ↓
+EXPLICIT USER AUTHORIZATION
+   ↓
+MutationExecutor
+   ↓
+MutationJournal
+   ↓
+REANALYSIS_REQUIRED if applicable
+
+RegulatoryEngine hiçbir zaman:
+
+SapModel.PropFrame...
+SapModel.LoadCases...
+SapModel.Analyze.RunAnalysis()
+
+çağırmaz.
+
+Bu boundary second worker tarafından da güçlü biçimde doğrulanmış.
+
+15. MUTATION JOURNAL — REQUIRED
+
+Her mutation en az şunu kaydetmeli:
+
+mutation_id
+finding_ref
+remediation_plan_ref
+
+
+model_fingerprint_before
+model_fingerprint_after
+
+
+observed_before
+applied_after
+
+
+ETABS operation(s)
+
+
+authorization_ref
+
+
+reanalysis_required
+
+
+evidence_epoch_before
+evidence_epoch_after
+
+Mutation başarısızsa regulatory truth değiştirilmez.
+
+16. REPORTER — FINAL RULE
+
+Reporter yalnız:
+
+serialize
+format
+package
+render
+
+yapar.
+
+Reporter:
+
+R hesaplayamaz
+threshold seçemez
+governing combo seçemez
+PASS/FAIL değiştiremez
+Finding icat edemez
+remediation kararı veremez
+
+report_package.py mevcut packaging pattern olarak korunur.
+
+17. CLOSURE — SECOND ENGINE YOK
+
+Yeni bir ClosureAuditEngine yazılmayacak.
+
+Already:
+
+RegulatoryCompiler
+       ↓
+CompiledClosureRecord inventory
+
+
+RegulatoryEngine
+       ↓
+RuleClosureOutcome
+
+
+AssessmentEngine
+       ↓
+expected vs actual reconciliation
+
+var.
+
+Dolayısıyla:
+
+CLOSURE AUDIT = AssessmentEngine responsibility
+
+olarak frozen.
+
+İkinci worker da burada core’un zaten mevcut olduğunu belirlemiş.
+
+18. FULL TBDY STATUS — UNCHANGED
+
+Şu gate değişmiyor:
+
+full_tbdy_compliance_status = NOT_EVALUATED
+
+ta ki:
+
+complete applicable inventory
++
+all mandatory dependencies
++
+all applicable formal checks
++
+complete closure
+
+sağlanana kadar.
+
+Partial:
+
+beam PASS
+wall PASS
+material PASS
+modal PASS
+
+bile:
+
+FULL TBDY PASS
+
+değildir.
+
+Bu zaten canonical constitution'ın normatif kuralı.
+
+19. REVISED ROADMAP — SECTION 22 AMENDMENT
+
+F0.0–F0.2 closed and unchanged.
+
+Eski F0.3 ve sonrası aşağıdaki sırayla revize edilir.
+
+✅ F0.0 — Semantic Contracts
+
+CLOSED.
+
+✅ F0.1 — Pure DAG Kernel
+
+CLOSED.
+
+✅ F0.2 — Existing Formal Check Parity
+
+CLOSED.
+
+F0.3 — Architecture Integration Freeze
+
+THIS DOCUMENT.
+
+Kod yok.
+
+Amaç:
+
+product scope
+canonical lifecycle
+ownership
+legacy migration policy
+new integration seams
+revised roadmap
+
+freeze etmek.
+
+F0.4 — EvidenceEpoch + Evidence → F0 Authority Adapter
+
+İlk gerçek integration sprint.
+
+Implement:
+
+existing FeatureSnapshot / FeatureEvidence
+existing SourcePopulation / result evidence
+        ↓
+typed ExternalDependencyAuthority
+        ↓
+RegulatoryCompileInputs
+
+Ayrıca minimal immutable EvidenceEpoch identity.
+
+No engineering change.
+
+No new ETABS gateway.
+
+No kernel change.
+
+F0.5 — Basis Lifecycle Contracts + Neutral Scoped-Invalidation Proof
+
+Engineering tables/formulas henüz yok.
+
+Freeze/implement minimum contracts for:
+
+ReviewedDirectionalSystemDeclaration
+AnalysisSystemAssumption
+AnalysisBasisCompatibility
+
+ve kernel önündeki dependency-scoped invalidation resolver.
+
+Neutral acceptance:
+
+X = MATCH
+Y = REANALYSIS_REQUIRED
+
+
+geometry check       → executes
+material check       → executes
+X dependent node     → executes
+Y dependent node     → blocked
+
+F0.2 beam min-width burada sentinel olacak.
+
+F0.6 — Finding + Basis Report + Remediation Contract Skeleton
+
+Implement:
+
+Finding
+FindingBuilder/projection
+
+
+RemediationPlan contract
+(no mutation execution yet)
+
+
+auditable basis report
+
+Reporter calculation yapmayacak.
+
+F0.7 — First New DAG-native Formal Rule
+
+Eski F0.3 buraya taşınır:
+
+CONCRETE_MATERIAL_MIN_STRENGTH
+
+İptal edilmez.
+
+Ama artık production Evidence→F0 seam'i kullanarak yapılır.
+
+F0.8 — Existing B1 / Wall Parity Migration
+
+Eski F0.4.
+
+Existing authoritative checks one-by-one F0'a migrate.
+
+Engineering parity şart.
+
+F0.9 — Production Cutover
+
+Eski F0.5.
+
+Parity ispatlanan formal authorities için:
+
+MinimalCheckEngine hardcoded composition
+legacy duplicate PASS/FAIL
+report-owned regulatory verdict
+
+retire edilir.
+
+20. F1 — RC REGULATORY BASIS
+F1.0 — Reviewed RC Declarations
+
+True grain:
+
+MODEL
+STRUCTURAL_ZONE
+DIRECTION
+F1.1 — RC Structural-System Classification / Qualification
+
+Implement actual TBDY engineering semantics for:
+
+RC system classification
+HIGH / LIMITED / mixed branches
+directional systems
+A-family classification
+BYS/system restrictions
+applicable tall-building branches
+
+Exact TBDY authority research required per rule.
+
+F1.2 — Resolved Directional Policy
+
+Produce canonical regulatory quantities/states such as applicable:
+
+R
+D
+BYS compatibility
+system policy
+other directional parameters
+
+No global design_basis authority.
+
+F1.3 — Analysis Basis Audit
+
+Compare:
+
+resolved regulatory basis
+vs
+actual ETABS analysis assumption
+
+Produce exact scoped:
+
+MATCH
+REANALYSIS_REQUIRED
+UNRESOLVED
+INVALID
+
+and stale evidence propagation.
+
+F1.4 — Controlled Basis Remediation / Reanalysis
+
+Implement:
+
+RemediationPlanner
+MutationExecutor
+MutationJournal
+ReanalysisCoordinator
+new EvidenceEpoch
+
+Only deterministic corrections are candidates for automation.
+
+All mutations require explicit authorization.
+
+21. F2 — ANALYSIS EVIDENCE + EXACT BINDINGS
+
+Full typed bindings for:
+
+mass source
+modal cases
+periods
+modal participating mass
+response spectra
+scale factors
+eccentricity
+P-Delta
+load cases
+load combinations
+base reactions
+story forces
+drifts
+result populations
+
+No regulatory name heuristics.
+
+22. F3 — RC REGULATORY DERIVATION PRIMITIVES
+
+Eski:
+
+F3 — RC Capacity Primitives
+
+adını değiştiriyoruz.
+
+Yeni:
+
+F3 — RC REGULATORY DERIVATION / CAPACITY-EVIDENCE PRIMITIVES
+
+Amaç generic betonarme solver yazmak değil.
+
+Sadece TBDY formal check için gerçekten gereken:
+
+regulatory derivation
+capacity evidence normalization
+governing regulatory quantity
+
+uygulanır.
+
+ETABS authoritative design/result evidence yeterliyse gereksiz yere tekrar hesap yapılmaz.
+
+23. F4–F10 DOMAIN PROGRAMS
+F4 — High-ductility Beam regulatory slice
+
+
+F5 — Column + SCWB
+
+
+F6 — Joint
+
+
+F7 — Wall completion
+
+
+F8 — Limited-ductility / mixed-system branches
+
+
+F9 — Diaphragm + Foundation Transfer
+     + applicable cross-domain / tall-building overlays
+
+
+F10 — Complete Expected Inventory + Full Assessment Closure
+
+Hiçbir faz bağımsız bir RC design engine yaratmayacak.
+
+24. HARD DO-NOT-DO LIST
+
+Bundan sonra worker şunları öneremez:
+
+NEW GENERIC ETABS GATEWAY
+NEW ENGINE2
+NEW GENERIC DAG
+NEW GENERIC ModelContext
+NEW REGULATION DSL
+NEW REPORT-SIDE VERDICT SYSTEM
+GLOBAL basis_invalid FLAG
+GLOBAL structural-system truth
+RUNTIME SCOPE DISCOVERY
+ETABS CALL FROM CheckSpec
+ETABS CALL FROM RegulatoryDerivationSpec
+UNAUTHORIZED MODEL MUTATION
+STALE RESULTS REINTERPRETED AFTER R/D CHANGE
+
+Ayrıca eski YAML hiçbir zaman tekrar runtime regulatory engine olmayacak.
+
+25. IMMEDIATE NEXT SPRINT
+
+Dolayısıyla mevcut durum:
+
+F0.0 = CLOSED
+F0.1 = CLOSED
+F0.2 = CLOSED
+
+
+OLD F0.3 MATERIAL RULE = MOVED TO F0.7
+
+
+NEXT = F0.4
+F0.4 exact objective
+EXISTING CANONICAL EVIDENCE
+        ↓
+immutable EvidenceEpoch
+        ↓
+ExternalDependencyAuthority
+        ↓
+RegulatoryCompileInputs
+        ↓
+existing F0 compiler
+
+Bu sprintin tek amacı:
+
+Repo’da zaten kanıtlanmış ETABS/evidence infrastructure ile kanıtlanmış F0 kernel arasındaki production seam'i kurmak.
+
+Yeni TBDY engineering rule yok.
+
+Yeni ETABS acquisition yok.
+
+Kernel change yok.
+
+Mutation yok.
+
+Reporter change yok.
+
+FINAL FREEZE
+PRODUCT
+= ETABS-based TBDY RC compliance + diagnosis + controlled remediation
+
+
+ETABS
+= evidence / analysis provider
+
+
+F0
+= sole regulatory execution + closure authority
+
+
+FEATURE SNAPSHOT
+= factual only
+
+
+OLD YAML DAG
+= migration archaeology only
+
+
+SYSTEM TRUTH
+= zone × direction
+
+
+ANALYSIS BASIS MISMATCH
+= dependency-scoped invalidation, never global shutdown
+
+
+FINDING
+= canonical explanatory artifact, not decision engine
+
+
+REMEDIATION
+= separate from regulatory verdict
+
+
+MUTATION
+= outside F0, explicit authorization only
+
+
+REANALYSIS
+= creates new EvidenceEpoch
+
+
+REPORT
+= projection only
+
+
+FULL TBDY
+= NOT_EVALUATED until complete expected inventory closes
+
+ARCHITECTURE INTEGRATION FREEZE v1 = ACCEPTED.
+
+Bundan sonra mimarinin kendisini tekrar tartışmaya açmayacağız; yalnız gerçek bir implementation blocker F0 invariantlarından biriyle çelişirse architecture conflict olarak geri geleceğiz. Bir sonraki worker işi artık F0.4 EvidenceEpoch + Evidence→F0 Authority Adapter olmalı.
+
+
+
+
+
+TBDY ENGINE — ARCHITECTURE INTEGRATION FREEZE v1.1
+
+Baseline: 20d032fd73174b5a8c992263bbed4be50b0e63ca
+Status: NORMATIVE SUPERVISOR FREEZE
+Previous: v1.0 superseded by v1.1
+F0.0–F0.2: değişmedi / closed.
+
+Mevcut F0 constitution’ın temel authority sınırları korunuyor: ETABS evidence üretir, regulatory execution F0 üzerinden yürür, reporter karar üretmez ve analysis-basis değişikliği stale sonuçların post-hoc yeniden yorumlanmasına izin vermez.
+
+v1.1 amendments
+A. AnalysisBasisSnapshot — ACCEPTED
+
+F0.5 kapsamına eklendi.
+
+Ama authority değildir. Şunları yeniden hesaplamaz veya sahiplenmez:
+
+DTS / BYS
+R / D
+system class
+analysis assumption
+compatibility
+
+Canonical şekli:
+
+AnalysisBasisSnapshot
+├── snapshot_id
+├── epoch_ref
+├── structural_zone
+├── direction
+│
+├── reviewed_declaration_ref
+├── resolved_policy_ref
+├── analysis_assumption_ref
+├── compatibility_ref
+│
+├── spectrum_ref
+├── mass_source_ref
+├── combination_set_ref
+├── analysis_evidence_refs
+└── provenance_refs
+
+İstenirse immutable convenience projection taşıyabilir:
+
+projected_R_declared
+projected_R_resolved
+projected_R_analysed
+projected_D_declared
+projected_D_resolved
+projected_D_analysed
+projected_DTS
+projected_BYS
+projected_system_class
+projected_analysis_method
+projected_compatibility_status
+
+Ama bunlar copy/projection; authority referenced artifact’larda kalır.
+
+Şunu ayrıca saklamıyoruz:
+
+reanalysis_required = bool
+
+Canonical truth:
+
+compatibility_status = REANALYSIS_REQUIRED
+
+olur.
+
+B. F0 / F1 boundary — FROZEN
+
+F0 generic regulatory kernel olarak kalır.
+
+F0 bilir:
+
+RuleId
+RuleInstanceId
+Grain
+SemanticType
+PhysicalDimension
+Unit
+
+
+DependencySpec
+ApplicabilityState
+AvailabilityState
+
+
+RegulatoryQuantity
+RegulatoryDerivationSpec
+CheckSpec
+CheckResult
+
+
+TBDYExecutionPlan
+closure / assessment semantics
+
+F0 bilmez:
+
+A15 nedir?
+R kaçtır?
+D kaçtır?
+BYS nasıl belirlenir?
+DTS nasıl belirlenir?
+hangi RC sistem HIGH/LIMITED'dır?
+MDEV/Mo nasıl hesaplanır?
+hangi sistem hangi BYS'de yasaktır?
+
+Bunlar F1+ RC domain engineering authority’dir.
+
+Mevcut F0 freeze de structural-system tables, R/D values, BYS eligibility ve system qualification equations’ı F0 dışında bırakıyor.
+
+Önemli nüans:
+
+SemanticType.RC_DIRECTIONAL_R
+
+F0 vocabulary’de bulunabilir.
+
+Bu yalnız:
+
+“Bu dependency R semantiğidir.”
+
+demektir.
+
+R = 7 kararını F1 RegulatoryDerivationSpec üretir.
+
+C. Yeni hard invariant’lar
+
+Freeze’e eklenmiştir:
+
+18. AnalysisBasisSnapshot is an immutable audit/provenance
+    join artifact and MUST NOT become an authority for
+    declaration, policy resolution, analysis assumptions,
+    qualification, or compatibility.
+
+
+19. F0 owns generic regulatory execution semantics.
+    RC-specific regulatory values, classifications, tables,
+    equations and policy resolution belong to F1+ domain rules.
+
+
+20. A domain SemanticType identifier does not transfer
+    engineering authority into the F0 kernel.
+D. External practical-reference policy — ACCEPTED
+
+Eng-Tips gibi forumları kullanacağız, ama architecture’de statüsü açık:
+
+NORMATIVE REGULATORY AUTHORITY
+= TBDY 2018
++ authoritative mandatory standards
++ reviewed official technical sources
+
+
+PRACTICAL / ENGINEERING REFERENCE
+= Eng-Tips
++ CSI examples/docs
++ papers
++ textbooks
++ worked examples
++ engineering forums
+
+Worker forumları şu işler için kullanabilir:
+
+worked calculation examples
+implementation interpretation
+sanity checks
+modeling practice
+edge-case discovery
+ETABS behavior examples
+alternative calculation methods
+acceptance-test scenarios
+remediation ideas
+
+Ancak:
+
+forum statement
+    ↓
+PASS / FAIL threshold
+
+yasak.
+
+Worker önce normative source ile doğrulamak zorunda.
+
+Yeni worker rule:
+
+Practical references MAY inform implementation, worked examples, sanity checks and adversarial cases, but SHALL NOT establish regulatory applicability, numerical limits, formal equations or PASS/FAIL authority unless independently verified against the applicable normative source.
+
+Bu özellikle ileride:
+
+R/D
+MDEV/Mo
+perde-çerçeve etkileşimi
+SCWB
+beam/column shear
+joint
+wall capacity
+stiffness modifiers
+ETABS result interpretation
+
+işlerinde kullanılacak.
+
+Updated lifecycle
+ETABS
+  ↓
+ACQUIRE
+  ↓
+EvidenceEpoch
+  ↓
+Canonical Evidence / Facts / Source Populations
+  ↓
+Reviewed Declarations
+  ↓
+RC System Classification
+  ↓
+Resolved Zoned/Directional Regulatory Policy
+  ↓
+AnalysisSystemAssumption
+  ↓
+AnalysisBasisCompatibility
+  ↓
+AnalysisBasisSnapshot
+  │
+  ├── MATCH
+  │      ↓
+  │   dependent nodes eligible
+  │
+  └── REANALYSIS_REQUIRED
+         ↓
+      affected analysis evidence stale
+         ↓
+      affected descendants blocked
+
+
+unaffected factual/regulatory branches continue
+  ↓
+RegulatoryCompiler
+  ↓
+TBDYExecutionPlan
+  ↓
+RegulatoryEngine
+  ↓
+RegulatoryQuantity / CheckResult
+  ↓
+AssessmentEngine
+  ↓
+Finding
+  ↓
+RemediationPlan
+  ↓
+authorized MutationExecutor
+  ↓
+reanalyze
+  ↓
+new EvidenceEpoch
+
+Bu ikinci forensic review’de de çıkan dependency-scoped stale-evidence yaklaşımıyla uyumlu.
+
+Updated roadmap
+F0.0  Semantic Contracts                          CLOSED
+F0.1  Pure DAG Kernel                            CLOSED
+F0.2  Existing Check Parity                      CLOSED
+
+
+F0.3  Architecture Integration Freeze v1.1       CLOSED
+
+
+F0.4  EvidenceEpoch
+      + Evidence → F0 Authority Adapter          NEXT
+
+
+F0.5  Basis Lifecycle Contracts
+      + AnalysisBasisSnapshot
+      + neutral scoped-invalidation proof
+
+
+F0.6  Finding
+      + RemediationPlan contracts
+      + Basis Report
+
+
+F0.7  CONCRETE_MATERIAL_MIN_STRENGTH
+      first new DAG-native real rule
+
+
+F0.8  Existing B1 / Wall parity migration
+
+
+F0.9  parity-backed legacy authority cutover
+
+
+F1.0  Reviewed RC declarations
+
+
+F1.1  RC system classification / qualification
+
+
+F1.2  resolved zoned/directional regulatory policy
+
+
+F1.3  actual Analysis Basis Audit
+
+
+F1.4  controlled basis remediation / reanalysis lifecycle
+
+
+F2    full analysis evidence + exact ETABS bindings
+
+
+F3    RC regulatory derivation /
+      capacity-evidence primitives
+
+
+F4+   actual TBDY domain programs
+Şimdi sıradaki iş: F0.4
+
+Artık architecture tartışması yok. İlk implementation seam:
+
+EXISTING ETABS / FEATURE EVIDENCE
+              ↓
+        EvidenceEpoch
+              ↓
+CanonicalEvidenceToF0AuthorityAdapter
+              ↓
+ExternalDependencyAuthority
+              ↓
+RegulatoryCompileInputs
+              ↓
+EXISTING F0 COMPILER
+
+F0.4’te yapılmayacaklar:
+
+NO RC engineering
+NO R/D
+NO DTS/BYS
+NO system classification
+NO Finding
+NO Remediation
+NO mutation
+NO new ETABS gateway
+NO kernel redesign
+NO reporter migration
+NO material-strength rule yet
+
+F0.4 sadece şunu ispatlayacak:
+
+Repo’da zaten bulunan gerçek evidence infrastructure, regulatory semantics eklemeden, typed ve provenance-preserving biçimde mevcut F0 compiler’a authoritative external input sağlayabiliyor mu?

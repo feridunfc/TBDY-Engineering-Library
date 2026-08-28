@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W5-VERTICAL-SLICE-REALITY",
+  "title": "Vertical Slice / Report Reality Integrator",
+  "status": "ACTIVE",
+  "worker_role": "Integration engineer",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "01_REGULATORY_INDEX/",
+    "02_REVIEWED_CLAIMS/",
+    "03_ETABS_OAPI/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/",
+    "08_REPORT_REFERENCE/",
+    "09_AUDITS/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W5-VERTICAL-SLICE-REALITY/",
+    "08_REPORT_REFERENCE/example_public_outputs/"
+  ],
+  "can_modify_code": true,
+  "allowed_code_paths": [
+    "tests/integration/**",
+    "tools/**"
+  ],
+  "forbidden_code_paths": [
+    "tbdy_engine/design/**",
+    "tbdy_engine/regulatory/**",
+    "tbdy_engine/providers/**"
+  ],
+  "live_etabs": false,
+  "assumptions": [
+    "Use already-accepted authorities only; do not use unfinished PMM/P8A selection."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "VERTICAL_SLICE_REALITY_PROOF"
+}

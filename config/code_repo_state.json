@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "code_repository": "feridunfc/TBDY",
+  "default_branch": "main",
+  "pinned_main_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "observed_at": "2026-08-28T00:29:00+03:00",
+  "policy": "Refresh before launching a new task; every worker uses an immutable exact code SHA."
+}

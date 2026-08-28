@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "source_id": "TBDY2018",
+      "title": "Türkiye Bina Deprem Yönetmeliği 2018",
+      "redistribution_status": "DO_NOT_COMMIT_RAW_UNTIL_RIGHTS_CONFIRMED",
+      "raw_file_committed": false,
+      "review_status": "PARTIAL"
+    },
+    {
+      "source_id": "TS500",
+      "title": "TS 500 Betonarme Yapıların Tasarım ve Yapım Kuralları",
+      "redistribution_status": "DO_NOT_COMMIT_RAW_UNTIL_RIGHTS_CONFIRMED",
+      "raw_file_committed": false,
+      "review_status": "PARTIAL"
+    },
+    {
+      "source_id": "TS498",
+      "title": "TS 498 Yapı Elemanlarının Boyutlandırılmasında Alınacak Yüklerin Hesap Değerleri",
+      "redistribution_status": "DO_NOT_COMMIT_RAW_UNTIL_RIGHTS_CONFIRMED",
+      "raw_file_committed": false,
+      "review_status": "INDEX_ONLY"
+    }
+  ]
+}

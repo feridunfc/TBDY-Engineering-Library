@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W2-COLUMN-GOLDENS",
+  "title": "Column Golden / Independent Engineering Validation",
+  "status": "ACTIVE",
+  "worker_role": "Independent structural validation engineer",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "01_REGULATORY_INDEX/",
+    "02_REVIEWED_CLAIMS/",
+    "03_ETABS_OAPI/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/",
+    "07_GOLDEN_REFERENCE/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/",
+    "07_GOLDEN_REFERENCE/columns/"
+  ],
+  "can_modify_code": true,
+  "allowed_code_paths": [
+    "tests/golden/columns/**",
+    "tests/validation/columns/**",
+    "tests/design/columns/test_*golden*.py"
+  ],
+  "forbidden_code_paths": [
+    "tbdy_engine/**",
+    ".github/workflows/**"
+  ],
+  "live_etabs": false,
+  "assumptions": [
+    "Production snapshot is never golden truth.",
+    "If a golden exposes a production defect, stop before fixing production."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "COLUMN_GOLDEN_VALIDATION_PACK"
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "task_id",
+    "code_repository",
+    "code_base_sha",
+    "code_head_sha",
+    "branch",
+    "changed_paths",
+    "authority",
+    "tests",
+    "determinism",
+    "hygiene",
+    "live_gate",
+    "remaining_blockers",
+    "disposition_requested",
+    "report_path"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "code_repository": {
+      "type": "string"
+    },
+    "code_base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "code_head_sha": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|NONE)$"
+    },
+    "branch": {
+      "type": "string"
+    },
+    "changed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object"
+    },
+    "tests": {
+      "type": "object"
+    },
+    "determinism": {
+      "type": "object"
+    },
+    "hygiene": {
+      "type": "object"
+    },
+    "live_gate": {
+      "type": "object"
+    },
+    "remaining_blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "first_real_blocker": {
+      "type": "string"
+    },
+    "disposition_requested": {
+      "enum": [
+        "ACCEPT",
+        "READY_FOR_PR",
+        "NEEDS_FIX",
+        "BLOCKED"
+      ]
+    },
+    "report_path": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

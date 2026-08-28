@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W6-P8A-LIVE",
+  "title": "P8A Live Prerequisite Closure",
+  "status": "ACTIVE",
+  "worker_role": "Windows + ETABS read-only evidence worker",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "01_REGULATORY_INDEX/",
+    "02_REVIEWED_CLAIMS/",
+    "03_ETABS_OAPI/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W6-P8A-LIVE/"
+  ],
+  "can_modify_code": false,
+  "allowed_code_paths": [],
+  "forbidden_code_paths": [
+    "**/*"
+  ],
+  "live_etabs": true,
+  "assumptions": [
+    "PASS-0 is closed; do not re-audit.",
+    "Read-only only."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "P8A_LIVE_PREREQUISITES_READY_FOR_SUPERVISOR"
+}

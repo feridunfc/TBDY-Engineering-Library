@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W1-ENGINE-REALITY-AUDIT",
+  "title": "Ruthless Engine Reality / Single-Authority Audit",
+  "status": "ACTIVE",
+  "worker_role": "Senior external engineering-software auditor",
+  "code_repository": "feridunfc/TBDY",
+  "exact_base_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_read_paths": [
+    "00_CONSTITUTION/",
+    "01_REGULATORY_INDEX/",
+    "02_REVIEWED_CLAIMS/",
+    "03_ETABS_OAPI/",
+    "04_ARCHITECTURE/",
+    "05_ROADMAP/",
+    "08_REPORT_REFERENCE/",
+    "09_AUDITS/"
+  ],
+  "library_write_paths": [
+    "90_HANDOFFS/inbox/W1-ENGINE-REALITY-AUDIT/"
+  ],
+  "can_modify_code": false,
+  "allowed_code_paths": [],
+  "forbidden_code_paths": [
+    "**/*"
+  ],
+  "live_etabs": false,
+  "assumptions": [
+    "Current truth first; assumed post-P8A/COL3 state separately."
+  ],
+  "required_outputs": [
+    "handoff.json",
+    "report.md"
+  ],
+  "requested_report_name": "RUTHLESS_ENGINE_REALITY_AUDIT"
+}
