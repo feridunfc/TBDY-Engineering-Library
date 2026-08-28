@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W2-COLUMN-GOLDENS",
+  "requested_report_name": "COLUMN_GOLDEN_VALIDATION_PACK",
+  "code_repository": "feridunfc/TBDY",
+  "code_base": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "code_head": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "code_branch": null,
+  "code_changed_paths": [],
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_base": "9221c1ddbaeb6ee16314a3f596b90ea849cd55eb",
+  "library_branch": "worker/w2-column-goldens",
+  "library_pr": "https://github.com/feridunfc/TBDY-Engineering-Library/pull/10",
+  "library_changed_paths": [
+    "07_GOLDEN_REFERENCE/columns/COLUMN_GOLDEN_VALIDATION_PACK.json",
+    "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/handoff.json",
+    "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/report.md"
+  ],
+  "first_real_blocker": "NONE_FOR_LIBRARY_VALIDATION_PACK",
+  "disposition_requested": "ACCEPT",
+  "scope": {
+    "manifest": "06_TASK_PACKS/active/W2-COLUMN-GOLDENS.json",
+    "instructions": "06_TASK_PACKS/active/W2-COLUMN-GOLDENS.md",
+    "live_etabs": false,
+    "production_snapshot_used_as_golden_truth": false,
+    "production_code_modified": false,
+    "workflow_modified": false
+  },
+  "deliverables": {
+    "golden_pack": "07_GOLDEN_REFERENCE/columns/COLUMN_GOLDEN_VALIDATION_PACK.json",
+    "report": "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/report.md",
+    "handoff": "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/handoff.json",
+    "benchmark_count": 14
+  },
+  "coverage": [
+    "geometry",
+    "axial_limits",
+    "longitudinal_limits",
+    "layout_spacing",
+    "minimum_eccentricity",
+    "slenderness",
+    "stability_sway",
+    "column_shear",
+    "pmm_pure_mechanics"
+  ],
+  "independence_classes_used": [
+    "HAND_DERIVED",
+    "ANALYTIC",
+    "SOURCE_BOUNDARY",
+    "INVARIANT"
+  ],
+  "independence_classes_not_used": {
+    "INDEPENDENT_ORACLE": "Later FND-COL-3 candidate oracle evidence was not imported because this task is pinned to the exact production SHA.",
+    "ETABS_CROSSCHECK": "Manifest live_etabs=false and the library OAPI contract still marks the live GetSummaryResultsColumn tuple layout open."
+  },
+  "source_authority": {
+    "approved_exact_sha_catalogs_used": [
+      "tbdy_engine/regulatory/sources/vs5_column_axial.py",
+      "tbdy_engine/regulatory/sources/fnd_col_1_longitudinal.py",
+      "tbdy_engine/regulatory/sources/vs6_column_shear_p7.py"
+    ],
+    "explicit_source_boundaries": [
+      "minimum_eccentricity",
+      "slenderness",
+      "stability_sway",
+      "pmm_pure_mechanics"
+    ],
+    "library_column_reviewed_claim_records_present": false,
+    "raw_regulatory_source_files_committed_to_library": false
+  },
+  "explicit_non_authorizations": [
+    "CANONICAL_STATUS",
+    "READY_FOR_MERGE",
+    "ENGINE_SELECTED_REBAR",
+    "ETABS_REQUIRED_REBAR_ACQUISITION",
+    "P8A_COMPLETION",
+    "FINAL_COL3_PMM_AUTHORITY",
+    "CANONICAL_PMM_ANGLE_COUNT",
+    "SELECTION_RANKING",
+    "LEGACY_PMM_RETIREMENT"
+  ],
+  "execution": {
+    "production_tests_run": false,
+    "production_test_result_claimed": false,
+    "live_etabs_used": false,
+    "note": "Library-only validation artifact; no production code/test branch was created. Static exact-SHA target mapping only."
+  },
+  "supervisor_review_required": true
+}
