@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "task_id": "W6-P8A-LIVE",
+  "requested_report_name": "P8A_LIVE_PREREQUISITES_READY_FOR_SUPERVISOR",
+  "code_repository": "feridunfc/TBDY",
+  "code_base": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "code_head": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "library_repository": "feridunfc/TBDY-Engineering-Library",
+  "library_base_sha": "9221c1ddbaeb6ee16314a3f596b90ea849cd55eb",
+  "branch": "worker/W6-P8A-LIVE",
+  "changed_paths": [
+    "90_HANDOFFS/inbox/W6-P8A-LIVE/handoff.json",
+    "90_HANDOFFS/inbox/W6-P8A-LIVE/report.md"
+  ],
+  "disposition_requested": "BLOCKED",
+  "first_real_blocker": "LIVE_WINDOWS_ETABS_RUNTIME_NOT_AVAILABLE_TO_WORKER",
+  "production_delta": "NONE",
+  "scope": {
+    "pass_0_reaudit_performed": false,
+    "can_modify_code": false,
+    "production_code_modified": false,
+    "live_etabs_required": true,
+    "read_only_only": true,
+    "analysis_run": false,
+    "design_run": false,
+    "model_save": false,
+    "assignment_mutation": false,
+    "combination_mutation": false,
+    "persistent_unit_change": false,
+    "etabs_required_rebar_promotion": false,
+    "engine_selected_rebar": false
+  },
+  "source_observations": {
+    "exact_code_sha_verified": true,
+    "fingerprint_owner_path": "tbdy_engine/integration/live_beam_geometry_f0.py",
+    "fingerprint_helpers_present_in_source": true,
+    "fingerprint_source_existence_is_runtime_import_proof": false,
+    "database_tables_safety_owner_path": "tbdy_engine/etabs/safety.py",
+    "database_tables_reversible_state_infrastructure_present_in_source": true,
+    "database_tables_source_existence_is_runtime_restoration_proof": false,
+    "library_live_tuple_contract": "OPEN",
+    "historical_tuple_decoder_is_live_runtime_proof": false
+  },
+  "prerequisites": {
+    "PREREQ_1": {
+      "status": "NOT_CLOSED_LIVE_EXECUTION_UNAVAILABLE",
+      "model_identity_production_delta": "NONE",
+      "command_outputs": [
+        {
+          "command": "python -c \"from tbdy_engine.integration.live_beam_geometry_f0 import model_fingerprint_from_path; assert model_fingerprint_from_path is not None\"",
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "command": "python -c \"from tbdy_engine.integration.live_beam_geometry_f0 import normalize_observed_etabs_model_path; assert normalize_observed_etabs_model_path is not None\"",
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "command": "python -c \"import tbdy_engine.integration.live_beam_geometry_f0 as m; assert m.model_fingerprint_from_path is not None; assert m.normalize_observed_etabs_model_path is not None\"",
+          "status": "NOT_EXECUTED"
+        }
+      ]
+    },
+    "GETSUMMARYRESULTSCOLUMN": {
+      "status": "NOT_OBSERVED_LIVE",
+      "etabs_version": null,
+      "python_com_library": null,
+      "call_form": null,
+      "raw_type": null,
+      "raw_length": null,
+      "index_map": null,
+      "historical_decoder_verdict": "NOT_CLASSIFIED_RUNTIME_PROOF_UNAVAILABLE"
+    },
+    "ZERO_ROW_RUNTIME": {
+      "status": "NOT_OBSERVED",
+      "contract_preserved": "successful API call + NumberItems == 0 + all required arrays empty -> NO_DATA / NO_DESIGN_RESULT_ROWS",
+      "manufactured_zero_row_state": false
+    },
+    "CASE_TYPE_POPULATION": {
+      "status": "NOT_OBSERVED_LIVE",
+      "actual_table_names": null,
+      "headers": null,
+      "row_counts": null,
+      "case_name_to_type": null,
+      "duplicates": null,
+      "summary_to_subtype_missing": null,
+      "subtype_to_summary_orphans": null,
+      "required_types": [
+        "LinStatic",
+        "LinRespSpec"
+      ],
+      "name_inference_used": false,
+      "manual_map_used": false
+    },
+    "DATABASETABLES_STATE": {
+      "status": "NOT_OBSERVED_LIVE",
+      "before": null,
+      "established": null,
+      "after": null,
+      "restored": null
+    },
+    "FULL_FACTUAL_POPULATION_FEASIBILITY": {
+      "status": "NOT_PROVEN_LIVE",
+      "required_terminal_states": [
+        "FACTUAL_ROWS",
+        "EXPLICIT_ZERO_ROW_NO_DATA",
+        "EXPLICIT_BLOCKED_ACQUISITION"
+      ],
+      "silent_component_loss_allowed": false
+    },
+    "PREREQ_3": {
+      "status": "BLOCKED_EXACT_COMBO_ANALYSIS_BASIS_LINK_NOT_PROVEN",
+      "in_scope_for_resolution": false,
+      "component_ready_broadcast_to_combo_used": false
+    }
+  },
+  "evidence_boundaries": {
+    "historical_source_used_as_live_proof": false,
+    "native_csi_documentation_used_as_python_tuple_order_proof": false,
+    "source_existence_used_as_runtime_execution_proof": false,
+    "live_blocker_reported_explicitly": true
+  }
+}
