@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "pack_id": "COLUMN_GOLDEN_VALIDATION_PACK",
+  "task_id": "W2-COLUMN-GOLDENS",
+  "code_repository": "feridunfc/TBDY",
+  "exact_code_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+  "policy": {
+    "production_snapshot_as_truth": "FORBIDDEN",
+    "live_etabs": false,
+    "angle_count_authorized": false,
+    "final_col3_pmm_authority_asserted": false,
+    "p8a_final_authority_asserted": false,
+    "allowed_independence_classes": [
+      "HAND_DERIVED",
+      "ANALYTIC",
+      "INDEPENDENT_ORACLE",
+      "SOURCE_BOUNDARY",
+      "INVARIANT",
+      "ETABS_CROSSCHECK"
+    ]
+  },
+  "source_profiles": {
+    "GEOMETRY_ANALYTIC": {
+      "kind": "EUCLIDEAN_GEOMETRY_AND_BAR_AREA_IDENTITY",
+      "regulatory": false,
+      "basis": "Hand/analytic geometry. Production output is not used as truth."
+    },
+    "AXIAL_APPROVED": {
+      "kind": "APPROVED_NORMALIZED_CLAIM",
+      "catalog_path": "tbdy_engine/regulatory/sources/vs5_column_axial.py",
+      "source_ids": ["TBDY2018_AFAD", "TS500_2000_TSE", "TS498_1997_TSE"],
+      "exact_code_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+      "library_raw_source_available": false
+    },
+    "LONGITUDINAL_APPROVED": {
+      "kind": "APPROVED_NORMALIZED_CLAIM",
+      "catalog_path": "tbdy_engine/regulatory/sources/fnd_col_1_longitudinal.py",
+      "source_ids": ["TBDY2018_AFAD", "TS500_2000_TSE"],
+      "exact_code_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+      "library_raw_source_available": false
+    },
+    "FND_COL_2_SOURCE_BOUNDARY": {
+      "kind": "SOURCE_BOUNDARY",
+      "code_refs": [
+        "TS 500 6.3.10 Eq. 6.16",
+        "TS 500 7.6.2.1 Eq. 7.13",
+        "TS 500 7.6.2.3 Eq. 7.17-7.18"
+      ],
+      "library_reviewed_claim_record_available": false,
+      "regulatory_promotion_allowed": false,
+      "note": "Validates documented implementation boundaries only; no independent regulatory authority is asserted."
+    },
+    "SHEAR_APPROVED": {
+      "kind": "APPROVED_NORMALIZED_CLAIM",
+      "catalog_path": "tbdy_engine/regulatory/sources/vs6_column_shear_p7.py",
+      "source_ids": ["TBDY2018_AFAD", "TS500_2000_TSE"],
+      "exact_code_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+      "library_raw_source_available": false
+    },
+    "PMM_MECHANICS_ONLY": {
+      "kind": "PURE_MECHANICS_MODEL",
+      "target_path": "tbdy_engine/design/columns/section_capacity.py",
+      "exact_code_sha": "54113f58e73ed039a22f768bf31e589fd8e6d86d",
+      "regulatory_promotion_allowed": false,
+      "note": "No final COL3 PMM authority, angle-count policy, or PASS/FAIL authority is asserted."
+    }
+  },
+  "benchmarks": [
+    {
+      "benchmark_id": "COL-GEO-RECT-PERIMETER-001",
+      "domain": "geometry",
+      "independence_class": "ANALYTIC",
+      "production_targets": ["tbdy_engine.design.columns.rebar_layout.build_rectangular_column_rebar_geometry_candidate"],
+      "source_basis": {"profile": "GEOMETRY_ANALYTIC"},
+      "units": {"length": "mm", "area": "mm2", "rho": "1"},
+      "inputs": {"width_mm": 400.0, "depth_mm": 600.0, "clear_cover_mm": 40.0, "tie_diameter_mm": 10.0, "bar_diameter_mm": 20.0, "n_bars_dir2": 3, "n_bars_dir3": 4},
+      "derivation": [
+        "offset=40+10+20/2=60 mm; half2=200-60=140 mm; half3=300-60=240 mm",
+        "bar_count=2*3+2*4-4=10",
+        "As=10*pi*20^2/4=3141.592653589793 mm2; rho=As/(400*600)=0.01308996938995747",
+        "clear2=2*140/(3-1)-20=120 mm; clear3=2*240/(4-1)-20=140 mm"
+      ],
+      "expected": {
+        "bar_count": 10,
+        "bar_center_half_span_x2_mm": 140.0,
+        "bar_center_half_span_x3_mm": 240.0,
+        "bar_coordinate_set_mm": [[-140.0,-240.0],[-140.0,-80.0],[-140.0,80.0],[-140.0,240.0],[0.0,-240.0],[0.0,240.0],[140.0,-240.0],[140.0,-80.0],[140.0,80.0],[140.0,240.0]],
+        "as_total_mm2": 3141.592653589793,
+        "rho": 0.01308996938995747,
+        "min_clear_spacing_mm": 120.0,
+        "sum_x2_mm": 0.0,
+        "sum_x3_mm": 0.0
+      },
+      "tolerance": {"length_mm_abs": 1e-9, "area_mm2_abs": 1e-9, "rho_abs": 1e-15, "bar_count": "exact"},
+      "authority_boundary": "GEOMETRY_ONLY; no reinforcement eligibility, PASS/FAIL, or selection authority."
+    },
+    {
+      "benchmark_id": "COL-AXIAL-TBDY-BOUNDARY-001",
+      "domain": "axial_limits",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_axial_dual_code.evaluate_tbdy_column_axial"],
+      "source_basis": {"profile": "AXIAL_APPROVED", "claim_ids": ["TBDY2018_7_3_1_2_COLUMN_AXIAL"], "anchors": ["TBDY2018_7_3_1_2", "TBDY2018_4_4_4_1", "TS498_13"]},
+      "units": {"width": "m", "depth": "m", "fck": "MPa", "force": "kN"},
+      "inputs": {"width_m": 0.4, "depth_m": 0.6, "fck_mpa": 30.0},
+      "derivation": ["Ac=0.4*0.6=0.24 m2", "Nlimit=0.40*0.24*30*1000=2880 kN"],
+      "expected": {"capacity_kn": 2880.0, "boundary": "Ndm <= 2880.0 kN is satisfied; Ndm > 2880.0 kN is not."},
+      "tolerance": {"force_kn_abs": 1e-9, "comparison": "inclusive upper boundary"},
+      "authority_boundary": "Approved bounded axial inequality only; upstream Ndm selection is outside this benchmark."
+    },
+    {
+      "benchmark_id": "COL-AXIAL-TS500-BOUNDARY-001",
+      "domain": "axial_limits",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_axial_dual_code.evaluate_ts500_column_axial"],
+      "source_basis": {"profile": "AXIAL_APPROVED", "claim_ids": ["TS500_7_4_1_COLUMN_AXIAL"], "anchors": ["TS500_6_2_5", "TS500_6_2_6", "TS500_7_4_1"]},
+      "units": {"width": "m", "depth": "m", "fck": "MPa", "gamma_mc": "1", "force": "kN"},
+      "inputs": {"width_m": 0.4, "depth_m": 0.6, "fck_mpa": 30.0, "gamma_mc": 1.5, "gamma_mc_fixture_role": "explicit input exemplar, not a new source claim"},
+      "derivation": ["Ac=0.24 m2", "fcd=30/1.5=20 MPa", "Nlimit=0.90*0.24*20*1000=4320 kN"],
+      "expected": {"fcd_mpa": 20.0, "capacity_kn": 4320.0, "boundary": "Nd <= 4320.0 kN is satisfied; Nd > 4320.0 kN is not."},
+      "tolerance": {"force_kn_abs": 1e-9, "stress_mpa_abs": 1e-12, "comparison": "inclusive upper boundary"},
+      "authority_boundary": "Approved bounded axial inequality for an explicit gamma_mc fixture; no gamma_mc authority or upstream combination-selection authority is created."
+    },
+    {
+      "benchmark_id": "COL-LONG-RATIO-DIAMETER-001",
+      "domain": "longitudinal_limits",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_longitudinal_rebar.derive_tbdy_min_required_rebar", "tbdy_engine.regulatory.column_longitudinal_rebar._evaluate_probe"],
+      "source_basis": {"profile": "LONGITUDINAL_APPROVED", "claim_ids": ["TBDY2018_COLUMN_LONGITUDINAL_RATIO_1_4", "TBDY2018_COLUMN_MIN_LONGITUDINAL_BAR_DIAMETER_14_MM"], "anchors": ["TBDY2018_7_3_2_1"]},
+      "units": {"area": "mm2", "rho": "1", "diameter": "mm"},
+      "inputs": {"gross_area_mm2": 240000.0},
+      "derivation": ["As_min=0.01*240000=2400 mm2", "As_max=0.04*240000=9600 mm2"],
+      "expected": {"as_min_mm2": 2400.0, "as_max_mm2": 9600.0, "rho_min": 0.01, "rho_max": 0.04, "minimum_bar_diameter_mm": 14.0, "boundary": ["rho=0.01 included", "rho=0.04 included", "diameter=14 mm included"]},
+      "tolerance": {"area_mm2_abs": 1e-9, "rho_abs": 1e-15, "diameter_mm_abs": 1e-12},
+      "authority_boundary": "Normal rectangular-column limits only; the circular six-bar minimum and lap-splice 6% rule are not silently applied."
+    },
+    {
+      "benchmark_id": "COL-LAYOUT-CLEAR-SPACING-BRANCHES-001",
+      "domain": "layout_spacing",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.design.columns.rebar_layout.ts500_min_clear_spacing_mm", "tbdy_engine.regulatory.column_longitudinal_rebar._evaluate_probe"],
+      "source_basis": {"profile": "LONGITUDINAL_APPROVED", "claim_ids": ["TS500_COLUMN_LONGITUDINAL_CLEAR_SPACING"], "anchors": ["TS500_9_5_2"]},
+      "units": {"diameter": "mm", "aggregate": "mm", "clear_spacing": "mm"},
+      "inputs": {"cases": [{"id": "40mm_floor", "bar_diameter_mm": 20.0, "aggregate_max_mm": 24.0}, {"id": "phi_controls", "bar_diameter_mm": 32.0, "aggregate_max_mm": 20.0}, {"id": "aggregate_controls", "bar_diameter_mm": 16.0, "aggregate_max_mm": 36.0}]},
+      "derivation": ["required_clear=max(1.5*phi,(4/3)*d_agg,max,40 mm)"],
+      "expected": {"cases": [{"id": "40mm_floor", "required_clear_mm": 40.0}, {"id": "phi_controls", "required_clear_mm": 48.0}, {"id": "aggregate_controls", "required_clear_mm": 48.0}], "boundary": "actual clear spacing equal to required is eligible on spacing; smaller is not."},
+      "tolerance": {"clear_spacing_mm_abs": 1e-9, "comparison": "inclusive lower boundary"},
+      "authority_boundary": "Spacing only; bar availability, cover, ties and aggregate remain explicit factual/reviewed inputs."
+    },
+    {
+      "benchmark_id": "COL-MIN-ECCENTRICITY-BOUNDARY-001",
+      "domain": "minimum_eccentricity",
+      "independence_class": "SOURCE_BOUNDARY",
+      "production_targets": ["tbdy_engine.design.columns.minimum_eccentricity.ts500_minimum_eccentricity_mm", "tbdy_engine.design.columns.minimum_eccentricity.apply_ts500_minimum_eccentricity"],
+      "source_basis": {"profile": "FND_COL_2_SOURCE_BOUNDARY"},
+      "units": {"length": "mm", "force": "N", "moment": "Nmm"},
+      "inputs": {"width_mm": 400.0, "depth_mm": 600.0, "compression_force_n": 1000000.0, "original_m2_nmm": 0.0, "original_m3_nmm": 0.0},
+      "derivation": ["documented formula emin=15+0.03*h", "M2 uses h=600 -> emin=33 mm; M3 uses h=400 -> emin=27 mm", "|M|required=N*emin"],
+      "expected": {"emin_m2_mm": 33.0, "emin_m3_mm": 27.0, "required_abs_m2_nmm": 33000000.0, "required_abs_m3_nmm": 27000000.0, "zero_moment_branching": {"m2_nmm": [-33000000.0,33000000.0], "m3_nmm": [-27000000.0,27000000.0], "combined_branch_count": 4}, "noncompression_invariant": "N <= 0 introduces no fictitious minimum-eccentricity moment."},
+      "tolerance": {"length_mm_abs": 1e-9, "moment_nmm_abs": 1e-6, "branch_count": "exact"},
+      "authority_boundary": "DOCUMENTED IMPLEMENTATION BOUNDARY ONLY. No library reviewed-claim record was found for this rule; this is not independent regulatory truth."
+    },
+    {
+      "benchmark_id": "COL-SLENDERNESS-BOUNDARIES-001",
+      "domain": "slenderness",
+      "independence_class": "SOURCE_BOUNDARY",
+      "production_targets": ["tbdy_engine.design.columns.slenderness.evaluate_ts500_column_slenderness"],
+      "source_basis": {"profile": "FND_COL_2_SOURCE_BOUNDARY"},
+      "units": {"length": "mm", "slenderness": "1"},
+      "inputs": {"section_dimension_mm": 400.0, "effective_length_factor": 1.0, "cases": [{"id": "braced_boundary", "ln_mm": 4080.0, "sway": "SWAY_PREVENTED", "m1_over_m2": 0.0}, {"id": "braced_above", "ln_mm": 4200.0, "sway": "SWAY_PREVENTED", "m1_over_m2": 0.0}, {"id": "sway_boundary", "ln_mm": 2640.0, "sway": "SWAY_PERMITTED", "m1_over_m2": null}, {"id": "sway_above", "ln_mm": 2652.0, "sway": "SWAY_PERMITTED", "m1_over_m2": null}, {"id": "above_100", "ln_mm": 12012.0, "sway": "SWAY_PERMITTED", "m1_over_m2": null}]},
+      "derivation": ["documented i=0.30*h=120 mm", "lambda=k*ln/i", "braced limit at M1/M2=0 is min(40,34)=34", "sway-permitted limit=22", "documented approximate-method ceiling=100"],
+      "expected": {"radius_mm": 120.0, "cases": [{"id": "braced_boundary", "lambda": 34.0, "limit": 34.0, "status": "SLENDERNESS_EFFECTS_NEGLIGIBLE"}, {"id": "braced_above", "lambda": 35.0, "limit": 34.0, "status": "MOMENT_MAGNIFICATION_REQUIRED"}, {"id": "sway_boundary", "lambda": 22.0, "limit": 22.0, "status": "SLENDERNESS_EFFECTS_NEGLIGIBLE"}, {"id": "sway_above", "lambda": 22.1, "limit": 22.0, "status": "MOMENT_MAGNIFICATION_REQUIRED"}, {"id": "above_100", "lambda": 100.1, "limit": 22.0, "status": "GENERAL_SECOND_ORDER_ANALYSIS_REQUIRED"}]},
+      "tolerance": {"dimensionless_abs": 1e-12, "comparison": "documented inclusive neglect boundary"},
+      "authority_boundary": "DOCUMENTED IMPLEMENTATION BOUNDARY ONLY; it cannot establish regulatory correctness without the missing source-review record."
+    },
+    {
+      "benchmark_id": "COL-STABILITY-EQ713-BOUNDARY-001",
+      "domain": "stability_sway",
+      "independence_class": "SOURCE_BOUNDARY",
+      "production_targets": ["tbdy_engine.design.columns.sway_stability.evaluate_ts500_story_stability_index", "tbdy_engine.design.columns.sway_stability.resolve_ts500_story_sway_from_stability_indices"],
+      "source_basis": {"profile": "FND_COL_2_SOURCE_BOUNDARY"},
+      "units": {"length": "mm", "force": "N", "phi": "1"},
+      "inputs": {"story_height_mm": 3000.0, "sum_column_axial_design_force_n": 30000000.0, "story_shear_n": 3000000.0, "relative_displacement_boundary_mm": 10.0, "relative_displacement_above_mm": 10.2},
+      "derivation": ["documented phi=1.5*Delta*sum(N)/(V*l)"],
+      "expected": {"phi_at_10mm": 0.05, "phi_at_10_2mm": 0.051, "boundary": "phi <= 0.05 proves sway-prevented by this route; phi > 0.05 means NOT PROVEN by this route and does not prove sway-permitted.", "population_invariant": "both prescribed load bases must be present; a missing basis blocks rather than becoming zero."},
+      "tolerance": {"phi_abs": 1e-15, "population": "exact complete required-basis set"},
+      "authority_boundary": "DOCUMENTED IMPLEMENTATION BOUNDARY ONLY; no global sway conclusion is authorized."
+    },
+    {
+      "benchmark_id": "COL-SHEAR-VE-GOVERNING-001",
+      "domain": "column_shear",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_shear_p7.derive_tbdy_column_shear_ve"],
+      "source_basis": {"profile": "SHEAR_APPROVED", "claim_ids": ["TBDY2018_7_3_7_COLUMN_SHEAR_VE"], "anchors": ["TBDY2018_7_3_7_1_EQ7_5", "TBDY2018_7_3_7_3", "TBDY2018_7_3_7_4", "TBDY2018_7_3_7_5_EQ7_7"]},
+      "units": {"moment": "kN*m", "length": "mm", "force": "kN"},
+      "inputs": {"bottom_capacity_knm": 200.0, "top_capacity_knm": 150.0, "ln_mm": 3500.0, "cases": [{"id": "vd_floor", "d_candidate_kn": 90.0, "vd_kn": 120.0}, {"id": "eq75", "d_candidate_kn": 150.0, "vd_kn": 80.0}]},
+      "derivation": ["Ve,Eq7.5=(200+150)*1000/3500=100 kN", "final Ve=max(min(Ve,Eq7.5,D-amplified candidate),Vd)"],
+      "expected": {"ve_eq75_kn": 100.0, "cases": [{"id": "vd_floor", "final_ve_kn": 120.0, "governing": "TBDY_7_3_7_5_VD_FLOOR"}, {"id": "eq75", "final_ve_kn": 100.0, "governing": "TBDY_7_3_7_1_EQ7_5"}]},
+      "tolerance": {"force_kn_abs": 1e-12},
+      "authority_boundary": "Approved bounded P7 derivation only; capacities/free length/D-amplified demand/Vd must already be authorized upstream."
+    },
+    {
+      "benchmark_id": "COL-SHEAR-BRITTLE-BOUNDARY-001",
+      "domain": "column_shear",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_shear_p7.evaluate_tbdy_column_shear_brittle_bound"],
+      "source_basis": {"profile": "SHEAR_APPROVED", "claim_ids": ["TBDY2018_7_3_7_5_COLUMN_SHEAR_BRITTLE_BOUND"], "anchors": ["TBDY2018_7_3_7_5_EQ7_7"]},
+      "units": {"length": "mm", "area": "mm2", "fck": "MPa", "force": "kN"},
+      "inputs": {"width_mm": 400.0, "depth_mm": 600.0, "fck_mpa": 25.0},
+      "derivation": ["Aw=400*600=240000 mm2", "limit=0.85*240000*sqrt(25)/1000=1020 kN"],
+      "expected": {"aw_mm2": 240000.0, "capacity_kn": 1020.0, "boundary": "Ve <= 1020.0 kN is satisfied; Ve > 1020.0 kN is not."},
+      "tolerance": {"force_kn_abs": 1e-9, "comparison": "inclusive upper boundary"},
+      "authority_boundary": "Strict plain-rectangular P7 geometry only; no projection deductions are invented."
+    },
+    {
+      "benchmark_id": "COL-SHEAR-TS500-WEB-AXES-001",
+      "domain": "column_shear",
+      "independence_class": "HAND_DERIVED",
+      "production_targets": ["tbdy_engine.regulatory.column_shear_p7.evaluate_ts500_column_shear_web_bound"],
+      "source_basis": {"profile": "SHEAR_APPROVED", "claim_ids": ["TS500_8_1_5_B_COLUMN_SHEAR_WEB_COMPRESSION"], "anchors": ["TS500_8_1_5_B_EQ8_7"]},
+      "units": {"length": "mm", "fcd": "MPa", "force": "kN"},
+      "inputs": {"width_mm": 400.0, "depth_mm": 600.0, "fcd_mpa": 20.0, "cases": [{"direction": "V3", "effective_depth_mm": 550.0}, {"direction": "V2", "effective_depth_mm": 350.0}]},
+      "derivation": ["V3: bw=400 -> 0.22*20*400*550/1000=968 kN", "V2: bw=600 -> 0.22*20*600*350/1000=924 kN"],
+      "expected": {"cases": [{"direction": "V3", "bw_mm": 400.0, "capacity_kn": 968.0}, {"direction": "V2", "bw_mm": 600.0, "capacity_kn": 924.0}], "axis_invariant": "effective depth must be less than reviewed member depth for the selected local shear direction."},
+      "tolerance": {"force_kn_abs": 1e-9},
+      "authority_boundary": "Approved web-compression boundary only; effective depth must come from reviewed section/bar geometry, not a default."
+    },
+    {
+      "benchmark_id": "COL-PMM-PURE-MECHANICS-AXIAL-ASYMPTOTES-001",
+      "domain": "pmm_pure_mechanics",
+      "independence_class": "ANALYTIC",
+      "production_targets": ["tbdy_engine.design.columns.section_capacity.evaluate_rectangular_column_capacity_state", "tbdy_engine.design.columns.section_capacity.build_interaction_envelope_at_axial_force"],
+      "source_basis": {"profile": "PMM_MECHANICS_ONLY"},
+      "units": {"length": "mm", "area": "mm2", "stress": "MPa", "force": "N", "moment": "Nmm"},
+      "inputs": {"width_mm": 400.0, "depth_mm": 400.0, "bar_count": 8, "bar_diameter_mm": 20.0, "bar_pattern": "centrosymmetric", "fcd_mpa": 20.0, "fyd_mpa": 420.0, "concrete_block_stress_factor": 0.85},
+      "derivation": ["Ag=160000 mm2", "As=8*pi*20^2/4=2513.2741228718346 mm2", "pure tension N=-fyd*As", "deep compression N=(0.85*fcd)*(Ag-As)+fyd*As", "centrosymmetry -> M2=M3=0 on axial asymptotes"],
+      "expected": {"ag_mm2": 160000.0, "as_total_mm2": 2513.2741228718346, "pure_tension_n": -1055575.1316061704, "deep_compression_n": 3732849.471517349, "m2_nmm": 0.0, "m3_nmm": 0.0},
+      "tolerance": {"relative": 1e-12, "force_n_abs": 1e-6, "moment_nmm_abs": 1e-6},
+      "authority_boundary": "PURE MECHANICS ONLY; not PMM PASS/FAIL and not a final interaction-envelope policy."
+    },
+    {
+      "benchmark_id": "COL-PMM-ROTATIONAL-SYMMETRY-001",
+      "domain": "pmm_pure_mechanics",
+      "independence_class": "INVARIANT",
+      "production_targets": ["tbdy_engine.design.columns.section_capacity.evaluate_rectangular_column_capacity_state", "tbdy_engine.design.columns.section_capacity.radial_moment_capacity"],
+      "source_basis": {"profile": "PMM_MECHANICS_ONLY"},
+      "units": {"capacity": "Nmm", "axial": "N"},
+      "inputs": {"section": "square", "bar_pattern": "90-degree rotationally symmetric", "material": "same local-2/local-3", "fixed_axial_force": "same target"},
+      "derivation": ["A 90-degree rotation is a coordinate relabeling for the stated symmetric fixture."],
+      "expected": {"radial_capacity_relation": "C(theta)=C(theta+90deg)", "moment_relation": "M2/M3 vector rotates by 90 degrees with invariant magnitude", "axial_relation": "N unchanged"},
+      "tolerance": {"relative": 1e-9, "comparison": "no production snapshot value is required"},
+      "authority_boundary": "PURE MECHANICS INVARIANT; no angle_count, hull acceptance, or regulatory PMM adequacy is authorized."
+    },
+    {
+      "benchmark_id": "COL-PMM-OUTSIDE-AXIAL-FAIL-CLOSED-001",
+      "domain": "pmm_pure_mechanics",
+      "independence_class": "INVARIANT",
+      "production_targets": ["tbdy_engine.design.columns.section_capacity.build_interaction_envelope_at_axial_force"],
+      "source_basis": {"profile": "PMM_MECHANICS_ONLY"},
+      "units": {"axial": "N"},
+      "inputs": {"same_fixture_as": "COL-PMM-PURE-MECHANICS-AXIAL-ASYMPTOTES-001", "targets_n": [4000000.0, -1200000.0]},
+      "derivation": ["Both target axial forces lie beyond the analytic deep-compression/pure-tension mechanics bounds."],
+      "expected": {"envelope_status": "OUTSIDE_AXIAL_CAPACITY", "proven_status_forbidden": true},
+      "tolerance": {"comparison": "qualitative fail-closed status; target margins exceed numerical root tolerance by orders of magnitude"},
+      "authority_boundary": "PURE MECHANICS FAIL-CLOSED INVARIANT. No angle-count value is canonicalized."
+    }
+  ]
+}
