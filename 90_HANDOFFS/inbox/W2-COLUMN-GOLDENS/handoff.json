@@ -10,7 +10,7 @@
   "library_repository": "feridunfc/TBDY-Engineering-Library",
   "library_base": "9221c1ddbaeb6ee16314a3f596b90ea849cd55eb",
   "library_branch": "worker/w2-column-goldens",
-  "library_pr": "PENDING",
+  "library_pr": "https://github.com/feridunfc/TBDY-Engineering-Library/pull/10",
   "library_changed_paths": [
     "07_GOLDEN_REFERENCE/columns/COLUMN_GOLDEN_VALIDATION_PACK.json",
     "90_HANDOFFS/inbox/W2-COLUMN-GOLDENS/handoff.json",
