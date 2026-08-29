@@ -6,7 +6,7 @@
   "production_repo": "feridunfc/TBDY",
   "library_repo": "feridunfc/TBDY-Engineering-Library",
   "worker_branch": "worker/w3-beam-foundation-20260829",
-  "library_pr": null,
+  "library_pr": "https://github.com/feridunfc/TBDY-Engineering-Library/pull/11",
   "production_pr": null,
   "live_etabs_used": false,
   "changed_files": [
